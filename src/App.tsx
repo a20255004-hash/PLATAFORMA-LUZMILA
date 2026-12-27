@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Component, lazy, ReactNode, Suspense, useEffect, useRef, useState } from 'react'
 import { Arcade } from './components/Juegos'
 import Decor from './components/Decor'
+import Escena from './components/Escenas'
 import QuizModal from './components/QuizModal'
 import Mascota from './components/Mascota'
 import Lateral from './components/Lateral'
@@ -94,6 +95,7 @@ export default function App() {
       <main id="contenido" className="contenido">
         <AnimatePresence mode="wait">
           <motion.div key={ruta} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
+            {ruta !== 'hoy' && <Escena ruta={ruta} />}
             <Suspense fallback={<div className="pagina"><p className="serif" style={{ fontSize: 28 }}>Un segundito…</p></div>}><Pag /></Suspense>
           </motion.div>
         </AnimatePresence>

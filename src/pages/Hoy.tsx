@@ -9,6 +9,7 @@ import { TarjetaAncla } from '../components/Seguimiento'
 import { bonita } from '../lib/fechas'
 import { proximasFechas } from '../store'
 import FichaTema from '../components/FichaTema'
+import { Constelacion, Galeria, SemanaViva } from '../components/Visuales'
 import { useCoach, useCultaTab } from '../lib/coachEstado'
 import { Anillo, Barra, Cuenta, decir, DeDonde, Sello, sinMovimiento, Sube, Tilt, Titulo3D } from '../components/ui'
 import { BLOQUES_CULTA, FRASES_HOY, MUNDOS } from '../data/estructura'
@@ -130,6 +131,9 @@ export default function Hoy() {
           {proximasFechas(s).slice(0, 3).length ? proximasFechas(s).slice(0, 3).map((x) => <div key={x.id} className="item chico" style={{ background: x.faltan <= 1 ? 'var(--mostaza)' : undefined }}><b>{x.titulo}</b><span className="suave">{bonita(x.fecha)} · {x.faltan < 0 ? `pasó hace ${-x.faltan} d · ¿la cerraste?` : x.faltan === 0 ? 'es hoy' : x.faltan === 1 ? 'mañana' : `en ${x.faltan} días`}</span></div>) : <p className="chico suave">Sin fechas. Agrega la próxima entrega o examen en la Agenda: tú cumples cuando hay fecha.</p>}
         </div></Sube>}
         {s.cargado && <Sube className="c5" d={0.06}><TarjetaAncla compacta /></Sube>}
+        {s.cargado && <Sube className="c7 extra"><Constelacion /></Sube>}
+        {s.cargado && <Sube className="c5 extra" d={0.06}><SemanaViva /></Sube>}
+        <Sube className="c12 extra"><Galeria fotos={fotos} /></Sube>
         <Sube className="c12 extra">
           <Tilt className="color entre" style={{ ['--mundo' as any]: reto.color, flexWrap: 'wrap' }}>
             <div className="fila" style={{ gap: 16, flexWrap: 'nowrap' }}><span className="flota" style={{ fontSize: 54 }} aria-hidden="true">{reto.emoji}</span><div className="pila-s"><span className="eyebrow">Reto de hoy · {reto.seg ? reto.seg + ' segundos' : 'sin reloj'}</span><h2 className="h2">{reto.nombre}</h2><span className="chico">{reto.desc}</span></div></div>
