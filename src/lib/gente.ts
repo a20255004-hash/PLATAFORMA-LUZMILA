@@ -46,3 +46,16 @@ export const reducirFoto = (f: File, max = 520, calidad = 0.72): Promise<string>
   r.onerror = no; r.readAsDataURL(f)
 })
 export const copiar = async (t: string) => { try { await navigator.clipboard.writeText(t); return true } catch { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); return true } catch { return false } finally { a.remove() } } }
+
+/** Tres mensajes de cumpleaños (tierno, divertido, corto), usando solo lo que tú guardaste. */
+export const mensajesCumple = (a: any, recs: any[]): string[] => {
+  const n = String(a.nombre || '').split(' ')[0]
+  const suyos = (recs || []).filter((r) => (r.con || []).includes(a.id) && !esPrivado(r))
+  const r = suyos.length ? suyos[Math.floor(Math.random() * suyos.length)] : null
+  const tierno = r
+    ? `¡Feliz cumpleaños, ${n}! 🎂 Hoy me acordé de “${r.titulo}” ${emojiEtiqueta(r.etiqueta)} y de lo bonito que es tenerte en mi vida. Que este año te devuelva todo lo que das. Te quiero harto 💛`
+    : `¡Feliz cumpleaños, ${n}! 🎂 Gracias por estar, por escucharme y por hacer mis días más livianos. Que este año te abrace con cosas bonitas. Te quiero harto 💛`
+  const divertido = `${n}, hoy se celebra a una de mis personas favoritas 🎉 Feliz cumple. Exijo foto, torta y que me cuentes todo después 😄`
+  const corto = `¡Feliz cumple, ${n}! 🎂✨ Que sea un día lindo, de los que se recuerdan.`
+  return [tierno, divertido, corto]
+}

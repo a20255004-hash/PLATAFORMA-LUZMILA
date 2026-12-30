@@ -1,3 +1,4 @@
+import { proximosCumples } from '../lib/gente'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { create } from 'zustand'
@@ -54,6 +55,8 @@ export function mensajeInicial(s: ReturnType<typeof useDatos.getState>): { msg: 
   const n = s.ajustes.mascotaNombre || 'Atoq'
   const hoy = hoyISO(), c = s.checkins[hoy] || {}
   const prox = proximasFechas(s)[0]
+  const cumHoy = proximosCumples(s.amigos || [], hoy).find((x) => x.faltan === 0 && x.amigo.felicitado !== hoy.slice(0, 4))
+  if (cumHoy) return { msg: `${saludoHora(n)}. ¡Hoy cumple ${cumHoy.amigo.nombre.split(' ')[0]}! 🎂 Un mensajito tuyo le va a alegrar el día. Te dejé ideas en Hoy.`, humor: 'fiesta' }
   const gap = diasEnCero(s)
   const hora = new Date().getHours()
   if (prox && prox.faltan >= 0 && prox.faltan <= 3) return { msg: `${saludoHora(n)}. ${prox.faltan === 0 ? 'Hoy es' : prox.faltan === 1 ? 'Mañana es' : `En ${prox.faltan} días es`} “${prox.titulo}”. Un paso pequeño hoy y llegas tranquila.`, humor: 'curiosa' }

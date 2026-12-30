@@ -658,3 +658,14 @@ body.con-hoja .pola-g, body.con-hoja .estrella-f .halo { animation-play-state: p
   .mascota > .globo button { pointer-events: auto; }
   .mascota > .globo .fila .pill:not(.borde), .mascota > .globo > .chico { display: none; }
 }
+
+/* ───── Salas del museo y cumpleaños ───── */
+.salas { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; scrollbar-width: thin; }
+.salas > * { flex: none; }
+.pill.borde { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(18, 48, 42, 0.3); }
+.cumple-hoy { position: relative; overflow: hidden; }
+.confeti { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.confeti i { position: absolute; top: -24px; left: calc(8% + var(--i) * 16%); font-style: normal; font-size: 26px; animation: cae 6s linear infinite; animation-delay: calc(var(--i) * -1s); opacity: 0.9; }
+@keyframes cae { 0% { transform: translateY(0) rotate(0deg); } 100% { transform: translateY(260px) rotate(300deg); } }
+body.con-hoja .confeti i { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .confeti i { animation: none; top: 12px; } }

@@ -3,9 +3,9 @@ import { useMemo, useState } from 'react'
 import { irA } from '../App'
 import { FASES } from '../data/estructura'
 import { hoyISO, sumar } from '../lib/fechas'
-import { cuentaCumple, diasDesde, emojiEtiqueta, esPrivado, haceCuanto, proximosCumples, soles } from '../lib/gente'
+import { copiar, cuentaCumple, diasDesde, emojiEtiqueta, esPrivado, haceCuanto, mensajesCumple, proximosCumples, soles } from '../lib/gente'
 import { puntosDia, useDatos } from '../store'
-import { Hoja, sinMovimiento, Tilt } from './ui'
+import { decir, Hoja, sinMovimiento, Tilt } from './ui'
 
 /** Constelación: tus 19 fases como estrellas en un camino; se encienden según el estado que tú les pones. */
 export function Constelacion() {
@@ -138,5 +138,51 @@ export function TarjetaVida() {
       {fila('💰', s.plata.presupuesto ? `${soles(gasto)} de ${soles(s.plata.presupuesto)}` : `${soles(gasto)} gastados este mes`, 'plata', s.plata.presupuesto ? `Te quedan ${soles(Math.max(0, s.plata.presupuesto - gasto))}` : 'Pon un plan de gasto y míralo avanzar')}
       {fila('📚', s.lista.filter((x: any) => x.estado === 'por').length ? `${s.lista.filter((x: any) => x.estado === 'por').length} cosas por descubrir` : 'Tu lista de descubrimientos', 'lista', 'Libros, series, lugares, recetas')}
     </Tilt>
+  )
+}
+
+
+/** El día del cumpleaños de alguien de tu gente: mensajes listos, idea de regalo y un cierre bonito. Los días previos, un aviso suave. */
+export function CumpleHoy() {
+  const s = useDatos()
+  const hoy = hoyISO(), anio = hoy.slice(0, 4)
+  const [msgs, setMsgs] = useState<Record<string, string[]>>({})
+  const lista = proximosCumples(s.amigos || [], hoy).filter((x) => x.faltan <= 3)
+  const hoyC = lista.filter((x) => x.faltan === 0 && x.amigo.felicitado !== anio)
+  const pronto = lista.filter((x) => x.faltan > 0)
+  if (!hoyC.length && !pronto.length) return null
+  const felicitar = (a: any) => { s.editar('amigos', a.id, { felicitado: anio, ultimo: hoy }); decir(<>Felicitaste a <b>{a.nombre.split(' ')[0]}</b> 🎂 Ese detalle se queda en la memoria.</>, true) }
+  const pedir = (a: any) => setMsgs((m) => ({ ...m, [a.id]: mensajesCumple(a, s.recuerdos) }))
+  const copia = async (t: string) => decir((await copiar(t)) ? 'Mensaje copiado: pégalo en WhatsApp 💬' : 'No pude copiar, mantén presionado el texto')
+  return (
+    <div className="pila" style={{ marginTop: 18 }}>
+      {hoyC.map(({ amigo: a }) => {
+        const n = a.nombre.split(' ')[0], m = msgs[a.id]
+        return (
+          <Tilt key={a.id} className="color pila cumple-hoy" style={{ ['--mundo' as any]: 'var(--mostaza)' }}>
+            <span className="confeti" aria-hidden="true">{['🎉', '🎂', '✨', '🎈', '💛', '🎁'].map((e, i) => <i key={i} style={{ ['--i' as any]: i }}>{e}</i>)}</span>
+            <div className="entre" style={{ position: 'relative', zIndex: 2 }}>
+              <div className="pila-s"><span className="eyebrow">🎂 Un día para celebrar a alguien que quieres</span><h2 className="display" style={{ fontSize: 'clamp(30px, 5vw, 52px)' }}>Hoy cumple {n}</h2></div>
+              {a.foto ? <img className="avatar" src={a.foto} alt="" style={{ width: 72, height: 72 }} /> : <span className="avatar" style={{ width: 72, height: 72, background: a.color, display: 'grid', placeItems: 'center', fontSize: 30 }} aria-hidden="true">{n[0]}</span>}
+            </div>
+            <p style={{ maxWidth: 620, position: 'relative', zIndex: 2 }}>Un mensaje tuyo, aunque sea cortito, pesa más de lo que crees. Te armé tres con lo que tú misma guardaste.</p>
+            {a.regalos && <p className="chico" style={{ position: 'relative', zIndex: 2 }}>🎁 Tus notas de regalo: <b>{a.regalos}</b></p>}
+            <div className="fila" style={{ position: 'relative', zIndex: 2 }}>
+              {!m && <button className="btn" onClick={() => pedir(a)}>💌 Ver mensajes para {n}</button>}
+              {m && <button className="btn claro s" onClick={() => pedir(a)}>🔀 Otros mensajes</button>}
+              <button className="btn claro s" onClick={() => felicitar(a)}>✓ Ya la felicité</button>
+              <button className="pill" onClick={() => irA('amigos')}>Ver recuerdos →</button>
+            </div>
+            {m && <div className="pila-s" style={{ position: 'relative', zIndex: 2 }}>{m.map((t, i) => <div key={i} className="item" style={{ background: 'rgba(255,255,255,.82)', display: 'flex', gap: 12, justifyContent: 'space-between', alignItems: 'flex-start' }}><span className="chico crece">{t}</span><button className="pill" style={{ flex: 'none' }} aria-label={`Copiar mensaje ${i + 1}`} onClick={() => copia(t)}>Copiar</button></div>)}</div>}
+          </Tilt>
+        )
+      })}
+      {pronto.map(({ amigo: a, faltan }) => (
+        <div key={a.id} className="item" style={{ background: 'var(--mostaza)', display: 'flex', gap: 12, justifyContent: 'space-between', alignItems: 'center' }}>
+          <span className="chico">🎂 El cumple de <b>{a.nombre.split(' ')[0]}</b> es {cuentaCumple(faltan)}.{a.regalos ? <> Idea de regalo: <b>{a.regalos}</b>.</> : ' ¿Ya pensaste un detallito?'}</span>
+          <button className="pill" onClick={() => irA('amigos')}>Preparar →</button>
+        </div>
+      ))}
+    </div>
   )
 }

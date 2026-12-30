@@ -10,7 +10,7 @@ import { bonita } from '../lib/fechas'
 import { proximasFechas } from '../store'
 import FichaTema from '../components/FichaTema'
 import { MuseoHoy } from '../components/MuseoUI'
-import { Constelacion, Galeria, SemanaViva, TarjetaGente, TarjetaVida } from '../components/Visuales'
+import { Constelacion, CumpleHoy, Galeria, SemanaViva, TarjetaGente, TarjetaVida } from '../components/Visuales'
 import { useCoach, useCultaTab } from '../lib/coachEstado'
 import { Anillo, Barra, Cuenta, decir, DeDonde, Sello, sinMovimiento, Sube, Tilt, Titulo3D } from '../components/ui'
 import { BLOQUES_CULTA, FRASES_HOY, MUNDOS } from '../data/estructura'
@@ -110,6 +110,8 @@ export default function Hoy() {
           <div><button className="btn claro s" onClick={() => { s.poner('ajustes.reingreso', false); decir('Modo Reingreso cerrado. Vamos con calma 🌱') }}>Ya pasé mi semana 1 → ver todo</button></div>
         </Sube>
       )}
+
+      {s.cargado && <CumpleHoy />}
 
       {s.cargado && <Sube className="museo-wrap" style={{ marginTop: 18 }}><MuseoHoy /></Sube>}
 

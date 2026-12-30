@@ -1,10 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { irA } from '../App'
 import { bonita, hoyISO } from '../lib/fechas'
-import { elegirDelDia, Pieza, useMuseo } from '../lib/museo'
+import { elegirDelDia, Pieza, SALAS_BASE, useMuseo } from '../lib/museo'
 import { useReserva } from '../lib/museoPool'
 import { useDatos } from '../store'
 import { decir, Hoja, Sube, Tilt } from './ui'
+
+/** Salas del museo: las tuyas (o las de inicio) más cualquiera que traigan las fotos. */
+export const useSalas = (): string[] => {
+  const base: string[] = (useDatos((s) => (s.ajustes as any).museoSalas) as string[] | undefined) ?? SALAS_BASE
+  const piezas = useMuseo((s) => s.piezas)
+  return [...new Set([...base, ...piezas.map((p) => p.sala || '').filter(Boolean)])]
+}
 
 const placaTexto = (p: Pieza) => [p.fecha ? bonita(p.fecha) : '', p.nota].filter(Boolean).join(' · ')
 
@@ -28,6 +35,7 @@ export function Visor({ piezas, inicio, auto = false, cerrar }: { piezas: Pieza[
   const [edit, setEdit] = useState(false)
   const [seguro, setSeguro] = useState(false)
   const { actualizar, quitar } = useMuseo()
+  const salas = useSalas()
   const p = piezas[Math.min(i, piezas.length - 1)]
   const n = piezas.length
   const ir = (d: number) => { setI((x) => (x + d + n) % n); setEdit(false); setSeguro(false) }
@@ -51,18 +59,19 @@ export function Visor({ piezas, inicio, auto = false, cerrar }: { piezas: Pieza[
       </div>
       {play && !edit && <div className="visor-prog" key={p.id + i}><i /></div>}
       <div className="visor-escena">
-        {n > 1 && <button className="visor-flecha" aria-label="Foto anterior" onClick={() => ir(-1)}>‹</button>}
+        {n > 1 && !edit && <button className="visor-flecha" aria-label="Foto anterior" onClick={() => ir(-1)}>‹</button>}
         <figure className={`obra grande marco-${p.marco}`} key={p.id}>
           <div className="cuadro" style={{ cursor: 'default' }}><span className="luz" aria-hidden="true" /><img src={p.src} alt={p.titulo || 'Foto del museo'} className={play ? 'kenburns' : ''} /></div>
           <figcaption className="placa"><b>{p.titulo || 'Sin título'}</b>{placaTexto(p) && <span>{placaTexto(p)}</span>}</figcaption>
         </figure>
-        {n > 1 && <button className="visor-flecha" aria-label="Foto siguiente" onClick={() => ir(1)}>›</button>}
+        {n > 1 && !edit && <button className="visor-flecha" aria-label="Foto siguiente" onClick={() => ir(1)}>›</button>}
       </div>
       {edit && editable && (
         <div className="visor-editar card pila">
           <label className="campo"><span>Título de la obra</span><input value={p.titulo} maxLength={80} onChange={(e) => actualizar(p.id, { titulo: e.target.value })} autoFocus /></label>
           <label className="campo"><span>Nota (con quién, dónde, qué pasó)</span><input value={p.nota} maxLength={140} onChange={(e) => actualizar(p.id, { nota: e.target.value })} /></label>
           <div className="fila"><label className="campo"><span>Fecha</span><input type="date" value={p.fecha} onChange={(e) => actualizar(p.id, { fecha: e.target.value })} /></label>
+            <div className="pila-s"><span className="chico"><b>Sala</b></span><div className="fila"><button className="pill" aria-pressed={!p.sala} onClick={() => actualizar(p.id, { sala: '' })}>Sin sala</button>{salas.map((x) => <button key={x} className="pill" aria-pressed={p.sala === x} onClick={() => actualizar(p.id, { sala: x })}>{x}</button>)}</div></div>
             <div className="pila-s"><span className="chico"><b>Marco</b></span><div className="fila">{[['oro', '🟡'], ['madera', '🟤'], ['blanco', '⚪'], ['menta', '🟢'], ['rosa', '🌸']].map(([k, e]) => <button key={k} className="pill" aria-pressed={p.marco === k} aria-label={`Marco ${k}`} onClick={() => actualizar(p.id, { marco: k })}>{e}</button>)}</div></div></div>
           <div className="fila"><button className="btn s" onClick={() => setEdit(false)}>Listo</button>
             <button className="btn linea s" onClick={() => { if (!seguro) { setSeguro(true); setTimeout(() => setSeguro(false), 3000); return } quitar(p.id); decir('Foto quitada del museo'); if (n <= 1) cerrar(); else { setI((x) => Math.min(x, n - 2)); setEdit(false); setSeguro(false) } }}>{seguro ? '¿Seguro? toca otra vez' : '🗑️ Quitar del museo'}</button></div>

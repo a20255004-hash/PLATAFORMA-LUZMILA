@@ -3,7 +3,7 @@ import { esISO, iso } from './fechas'
 
 /** Las fotos del museo viven en IndexedDB (mucho más espacio que localStorage), solo en este dispositivo. */
 const DB = 'luzmila-museo', ST = 'piezas'
-export type Pieza = { id: string; src: string; titulo: string; nota: string; fecha: string; marco: string; creada: number; origen?: 'museo' | 'recuerdo' }
+export type Pieza = { id: string; src: string; titulo: string; nota: string; fecha: string; marco: string; creada: number; sala?: string; origen?: 'museo' | 'recuerdo' }
 
 const abrir = (): Promise<IDBDatabase> => new Promise((ok, no) => {
   if (typeof indexedDB === 'undefined') return no(new Error('sin IndexedDB'))
@@ -19,6 +19,7 @@ const pedir = async <T,>(modo: IDBTransactionMode, f: (s: IDBObjectStore) => IDB
   })
 }
 
+export const SALAS_BASE = ['Viajes', 'Familia', 'Universidad', 'Amigas']
 export const MARCOS = ['oro', 'madera', 'blanco', 'menta', 'rosa']
 const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4)
 
@@ -28,20 +29,20 @@ export const prepararFoto = (f: File, max = 1500, calidad = 0.82): Promise<strin
   img.onerror = () => { URL.revokeObjectURL(url); no(new Error('imagen no legible')) }; img.src = url
 })
 
-type E = { piezas: Pieza[]; listo: boolean; error: boolean; cargar: () => Promise<void>; subir: (files: File[], progreso?: (n: number, total: number) => void) => Promise<number>; actualizar: (id: string, cambio: Partial<Pieza>) => Promise<void>; quitar: (id: string) => Promise<void>; reemplazar: (lista: Pieza[]) => Promise<void> }
+type E = { piezas: Pieza[]; listo: boolean; error: boolean; cargar: () => Promise<void>; subir: (files: File[], progreso?: (n: number, total: number) => void, sala?: string) => Promise<number>; actualizar: (id: string, cambio: Partial<Pieza>) => Promise<void>; quitar: (id: string) => Promise<void>; reemplazar: (lista: Pieza[]) => Promise<void> }
 export const useMuseo = create<E>((set, get) => ({
   piezas: [], listo: false, error: false,
   cargar: async () => {
     if (get().listo) return
     try { const todas = ((await pedir<Pieza[]>('readonly', (s) => s.getAll())) || []).sort((a, b) => b.creada - a.creada); set({ piezas: todas, listo: true }) } catch { set({ listo: true, error: true }) }
   },
-  subir: async (files, progreso) => {
+  subir: async (files, progreso, sala = '') => {
     let n = 0
     for (const f of files) {
       try {
         const src = await prepararFoto(f)
         const fecha = f.lastModified ? iso(new Date(f.lastModified)) : ''
-        const p: Pieza = { id: uid(), src, titulo: '', nota: '', fecha: esISO(fecha) ? fecha : '', marco: MARCOS[Math.floor(Math.random() * MARCOS.length)], creada: Date.now() + n, origen: 'museo' }
+        const p: Pieza = { id: uid(), src, titulo: '', nota: '', fecha: esISO(fecha) ? fecha : '', marco: MARCOS[Math.floor(Math.random() * MARCOS.length)], creada: Date.now() + n, sala, origen: 'museo' }
         await pedir('readwrite', (s) => s.put(p)); set({ piezas: [p, ...get().piezas] }); n++
       } catch { /* se salta esa foto */ }
       progreso?.(n, files.length)
@@ -63,7 +64,7 @@ export const useMuseo = create<E>((set, get) => ({
 export const exportarMuseo = async (): Promise<Pieza[]> => { await useMuseo.getState().cargar(); return useMuseo.getState().piezas }
 export const importarMuseo = async (lista: any) => {
   if (!Array.isArray(lista)) return
-  const ok = lista.filter((p) => p && typeof p.src === 'string' && p.src.startsWith('data:image')).map((p) => ({ id: p.id || uid(), src: p.src, titulo: p.titulo || '', nota: p.nota || '', fecha: p.fecha || '', marco: p.marco || 'oro', creada: p.creada || Date.now(), origen: 'museo' as const }))
+  const ok = lista.filter((p) => p && typeof p.src === 'string' && p.src.startsWith('data:image')).map((p) => ({ id: p.id || uid(), src: p.src, titulo: p.titulo || '', nota: p.nota || '', fecha: p.fecha || '', marco: p.marco || 'oro', creada: p.creada || Date.now(), sala: typeof p.sala === 'string' ? p.sala : '', origen: 'museo' as const }))
   await useMuseo.getState().reemplazar(ok)
 }
 export const borrarMuseo = async () => { await useMuseo.getState().reemplazar([]) }
