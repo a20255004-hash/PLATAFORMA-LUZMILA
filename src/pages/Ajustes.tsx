@@ -2,14 +2,15 @@ import { useState } from 'react'
 import { Campo, decir, Sube, Titulo3D } from '../components/ui'
 import { LETRAS, letraDe } from '../data/letras'
 import { hoyISO } from '../lib/fechas'
+import { exportarMuseo } from '../lib/museo'
 import { exportar, useDatos } from '../store'
 import { leerArchivo } from './Hoy'
 
 export default function Ajustes() {
   const s = useDatos()
   const [mod, setMod] = useState({ nombre: '', emoji: '🌱', nota: '' })
-  const bajar = () => {
-    const blob = new Blob([JSON.stringify(exportar(s))], { type: 'application/json' })
+  const bajar = async () => {
+    const blob = new Blob([JSON.stringify({ ...exportar(s), museo: await exportarMuseo() })], { type: 'application/json' })
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `luzmila-respaldo-${hoyISO()}.json`; a.click(); URL.revokeObjectURL(a.href)
     s.poner('ajustes.ultimoRespaldo', hoyISO())
     decir('Respaldo descargado. Guárdalo donde solo tú lo veas 🗝️')

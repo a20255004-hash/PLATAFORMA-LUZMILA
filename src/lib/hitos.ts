@@ -31,6 +31,10 @@ export const HITOS: Hito[] = [
   { id: 'alter-1', emoji: '🎭', texto: 'Activaste tu Alter Ego por primera vez. +2.', cumple: (s) => s.alterEgo.length >= 1 },
   { id: 'cuerpo-4', emoji: '🥋', texto: 'Cuatro sesiones de Cuerpo en Movimiento: primer cinturón.', cumple: (s) => (s.fasesReg || []).filter((r: any) => r.fase === 6 && r.seccion === 'sesion').length >= 4 },
   { id: 'puente-1', emoji: '🌉', texto: 'Puente reconstruido: diste el primer paso con un vínculo. Cuenta el intento, responda o no.', cumple: (s) => (s.fasesReg || []).some((r: any) => r.fase === 8 && r.seccion === 'vinculo' && r.estado && r.estado !== 'Pendiente') },
+  { id: 'recuerdo-1', emoji: '💞', texto: 'Guardaste tu primer recuerdo con alguien que quieres. Qué bonito tener dónde ponerlos.', cumple: (s) => (s.recuerdos || []).length >= 1 },
+  { id: 'recuerdo-10', emoji: '📸', texto: 'Diez recuerdos guardados: ya tienes un álbum de tu gente.', cumple: (s) => (s.recuerdos || []).length >= 10 },
+  { id: 'pend-10', emoji: '✅', texto: 'Diez pendientes cerrados. Lo pequeño también se termina.', cumple: (s) => (s.pendientes || []).filter((x: any) => x.hecho).length >= 10 },
+  { id: 'ahorro-meta', emoji: '💰', texto: 'Cumpliste una meta de ahorro. Eso es independencia, paso a paso.', cumple: (s) => (s.plata?.metas || []).some((m: any) => m.meta > 0 && m.ahorrado >= m.meta) },
   { id: 'ciclo-baja', emoji: '🔄', texto: 'Tus caídas se están acortando. Ese era tu criterio de éxito número 1.', cumple: (s) => ciclo(s).tendencia === 'baja' },
 ]
 

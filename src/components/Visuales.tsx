@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { irA } from '../App'
 import { FASES } from '../data/estructura'
 import { hoyISO, sumar } from '../lib/fechas'
+import { cuentaCumple, diasDesde, emojiEtiqueta, esPrivado, haceCuanto, proximosCumples, soles } from '../lib/gente'
 import { puntosDia, useDatos } from '../store'
 import { Hoja, sinMovimiento, Tilt } from './ui'
 
@@ -82,7 +83,7 @@ export function Galeria({ fotos }: { fotos: string[] }) {
         <div className="entre"><span className="eyebrow">📸 Tu galería</span><span className="chico">toca una foto para verla grande</span></div>
         <div className="polaroids">
           {fotos.slice(0, 5).map((f, i) => (
-            <button key={i} className="polaroid" style={{ ['--r' as any]: `${ROT[i % 5]}deg`, animationDelay: `${i * 0.35}s` }} onClick={() => setVer(i)} aria-label={`Ver foto ${i + 1}: ${PIES[i % 5]}`}>
+            <button key={i} className="pola-g" style={{ ['--r' as any]: `${ROT[i % 5]}deg`, animationDelay: `${i * 0.35}s` }} onClick={() => setVer(i)} aria-label={`Ver foto ${i + 1}: ${PIES[i % 5]}`}>
               <img src={f} alt="" loading="lazy" /><span>{PIES[i % 5]}</span>
             </button>
           ))}
@@ -92,5 +93,50 @@ export function Galeria({ fotos }: { fotos: string[] }) {
         {ver !== null && <img src={fotos[ver]} alt="" style={{ width: '100%', maxHeight: '68dvh', objectFit: 'contain', borderRadius: 18 }} />}
       </Hoja>
     </>
+  )
+}
+
+/** Tu gente en Hoy: próximo cumple, a quién escribirle y un recuerdo (nunca uno privado o agridulce). */
+export function TarjetaGente() {
+  const s = useDatos()
+  const hoy = hoyISO()
+  const cum = proximosCumples(s.amigos, hoy)[0]
+  const toca = s.amigos.filter((a: any) => a.cada > 0).map((a: any) => ({ a, d: diasDesde(a.ultimo, hoy) })).filter((x: any) => x.d === null || x.d > x.a.cada).sort((p: any, q: any) => (q.d ?? 999) - (p.d ?? 999))[0]
+  const seguros = s.recuerdos.filter((r: any) => !esPrivado(r))
+  const rec = seguros.length ? seguros[Number(hoy.replaceAll('-', '')) % seguros.length] : null
+  const con = rec ? (rec.con || []).map((id: string) => s.amigos.find((a: any) => a.id === id)).filter(Boolean) : []
+  return (
+    <Tilt className="color pila" style={{ height: '100%', ['--mundo' as any]: 'var(--rosa)' }}>
+      <div className="entre"><span className="eyebrow">💞 Tu gente</span><button className="pill" style={{ background: 'rgba(255,255,255,.8)' }} onClick={() => irA('amigos')}>Abrir →</button></div>
+      {!s.amigos.length && !s.recuerdos.length ? (
+        <><p className="serif" style={{ fontSize: 22 }}>¿Qué recuerdo bonito tienes hoy con alguien que quieres?</p><div><button className="btn" onClick={() => irA('amigos')}>Guardar un recuerdo 💞</button></div></>
+      ) : (
+        <>
+          {rec && <div className="item" style={{ background: 'rgba(255,255,255,.7)' }}><span className="chico suave">{emojiEtiqueta(rec.etiqueta)} Un recuerdo para hoy</span><b>{rec.titulo}</b>{con.length > 0 && <span className="chico">con {con.map((a: any) => a.nombre.split(' ')[0]).join(', ')}</span>}</div>}
+          {cum && cum.faltan <= 30 && <div className="item chico" style={{ background: 'rgba(255,255,255,.7)' }}>🎂 Cumple de <b>{cum.amigo.nombre.split(' ')[0]}</b> · {cuentaCumple(cum.faltan)}</div>}
+          {toca && <div className="item chico" style={{ background: 'rgba(255,255,255,.7)' }}>💌 Cuando puedas, escríbele a <b>{toca.a.nombre.split(' ')[0]}</b> ({haceCuanto(toca.d)} sin hablar). Con un audio corto basta.</div>}
+        </>
+      )}
+    </Tilt>
+  )
+}
+
+/** Resumen cotidiano: pendientes de hoy, compras y plata del mes. */
+export function TarjetaVida() {
+  const s = useDatos()
+  const hoy = hoyISO()
+  const hoyP = s.pendientes.filter((x: any) => !x.hecho && x.cuando === 'hoy')
+  const compras = s.compras.filter((x: any) => !x.hecho).length
+  const mes = s.plata.movs.filter((m: any) => (m.fecha || '').startsWith(hoy.slice(0, 7)))
+  const gasto = mes.filter((m: any) => m.tipo === 'gasto').reduce((a: number, m: any) => a + m.monto, 0)
+  const fila = (e: string, t: string, ruta: any, sub: string) => <button className="vida-fila" onClick={() => irA(ruta)}><span className="e" aria-hidden="true">{e}</span><span className="pila-s crece"><b>{t}</b><span className="chico suave">{sub}</span></span><span aria-hidden="true">›</span></button>
+  return (
+    <Tilt className="pila" style={{ height: '100%' }}>
+      <span className="eyebrow">🧺 Tu vida cotidiana</span>
+      {fila('✅', hoyP.length ? `${hoyP.length} pendiente${hoyP.length > 1 ? 's' : ''} hoy` : 'Sin pendientes hoy', 'pendientes', hoyP[0]?.texto || 'Agrega lo que no quieres olvidar')}
+      {fila('🛒', compras ? `${compras} cosa${compras > 1 ? 's' : ''} por comprar` : 'Lista de compras vacía', 'pendientes', 'Tu lista, lista para WhatsApp')}
+      {fila('💰', s.plata.presupuesto ? `${soles(gasto)} de ${soles(s.plata.presupuesto)}` : `${soles(gasto)} gastados este mes`, 'plata', s.plata.presupuesto ? `Te quedan ${soles(Math.max(0, s.plata.presupuesto - gasto))}` : 'Pon un plan de gasto y míralo avanzar')}
+      {fila('📚', s.lista.filter((x: any) => x.estado === 'por').length ? `${s.lista.filter((x: any) => x.estado === 'por').length} cosas por descubrir` : 'Tu lista de descubrimientos', 'lista', 'Libros, series, lugares, recetas')}
+    </Tilt>
   )
 }

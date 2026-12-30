@@ -9,7 +9,8 @@ import { TarjetaAncla } from '../components/Seguimiento'
 import { bonita } from '../lib/fechas'
 import { proximasFechas } from '../store'
 import FichaTema from '../components/FichaTema'
-import { Constelacion, Galeria, SemanaViva } from '../components/Visuales'
+import { MuseoHoy } from '../components/MuseoUI'
+import { Constelacion, Galeria, SemanaViva, TarjetaGente, TarjetaVida } from '../components/Visuales'
 import { useCoach, useCultaTab } from '../lib/coachEstado'
 import { Anillo, Barra, Cuenta, decir, DeDonde, Sello, sinMovimiento, Sube, Tilt, Titulo3D } from '../components/ui'
 import { BLOQUES_CULTA, FRASES_HOY, MUNDOS } from '../data/estructura'
@@ -110,6 +111,8 @@ export default function Hoy() {
         </Sube>
       )}
 
+      {s.cargado && <Sube className="museo-wrap" style={{ marginTop: 18 }}><MuseoHoy /></Sube>}
+
       <div className="cinta extra" aria-hidden="true"><div>{[...FRASES_HOY, ...FRASES_HOY].map((t, i) => <span key={i}>{t} <i>✦</i></span>)}</div></div>
 
       <div className="bento" style={{ marginTop: 18 }}>
@@ -133,6 +136,8 @@ export default function Hoy() {
         {s.cargado && <Sube className="c5" d={0.06}><TarjetaAncla compacta /></Sube>}
         {s.cargado && <Sube className="c7 extra"><Constelacion /></Sube>}
         {s.cargado && <Sube className="c5 extra" d={0.06}><SemanaViva /></Sube>}
+        {s.cargado && <Sube className="c7 extra"><TarjetaGente /></Sube>}
+        {s.cargado && <Sube className="c5 extra" d={0.06}><TarjetaVida /></Sube>}
         <Sube className="c12 extra"><Galeria fotos={fotos} /></Sube>
         <Sube className="c12 extra">
           <Tilt className="color entre" style={{ ['--mundo' as any]: reto.color, flexWrap: 'wrap' }}>

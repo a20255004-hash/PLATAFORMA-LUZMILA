@@ -2,10 +2,12 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { NIVELES, NIVELES_CULTA, PILARES_ZORRO } from './data/estructura'
 import { dif, esISO, hoyISO, sumar } from './lib/fechas'
+import { borrarMuseo, importarMuseo } from './lib/museo'
 
 const CLAVE = 'luzmila-v1'
 const CLAVE_FOTOS = 'luzmila-fotos'
 const CLAVE_TABLERO = 'luzmila-tablero'
+const CLAVE_RECU = 'luzmila-recuerdos'
 
 export const vacio = () => ({
   version: 1,
@@ -40,8 +42,14 @@ export const vacio = () => ({
   patrones: { fortalezas: [] as any[], debiles: [] as any[] },
   fasesAbiertas: [] as number[],
   fasesEstado: {} as Record<string, string>,
+  amigos: [] as any[],
+  recuerdos: [] as any[],
+  pendientes: [] as any[],
+  compras: [] as any[],
+  plata: { movs: [] as any[], presupuesto: 0, metas: [] as any[] },
+  lista: [] as any[],
   modulos: { culta: true, zorro: true, voz: true, extra: [] as any[] },
-  ajustes: { reingreso: true, movimiento: 'auto' as 'auto' | 'suave', letraNombre: 'montserrat', letraTitulos: 'condensada', mascotaNombre: 'Atoq', mascotaVisible: true, minimo: false, ultimoRespaldo: '' },
+  ajustes: { reingreso: true, movimiento: 'auto' as 'auto' | 'suave', letraNombre: 'montserrat', letraTitulos: 'condensada', mascotaNombre: 'Atoq', mascotaVisible: true, minimo: false, museoBienvenida: true, ultimoRespaldo: '' },
 })
 export type Datos = ReturnType<typeof vacio>
 
@@ -84,15 +92,17 @@ export const useDatos = create<Datos & Acciones>()(
         return { retomo }
       },
       importar: (json) => {
-        const { fotos, tablero, ...resto } = json || {}
+        const { fotos, tablero, fotosRecuerdos, museo, ...resto } = json || {}
+        if (Array.isArray(museo)) importarMuseo(museo)
+        if (fotosRecuerdos && typeof fotosRecuerdos === 'object') { try { localStorage.setItem(CLAVE_RECU, JSON.stringify(fotosRecuerdos)) } catch { /* sin espacio */ } }
         if (Array.isArray(tablero)) { try { localStorage.setItem(CLAVE_TABLERO, JSON.stringify(tablero)) } catch { /* sin espacio */ } }
         if (Array.isArray(fotos)) { try { localStorage.setItem(CLAVE_FOTOS, JSON.stringify(fotos)) } catch { /* sin espacio: seguimos sin fotos */ } }
         const base = vacio()
         const mezcla: any = { ...base, ...resto, cargado: true }
-        for (const k of ['perfil', 'culta', 'zorro', 'voz', 'patrones', 'modulos', 'ajustes', 'agenda', 'ancla']) mezcla[k] = { ...(base as any)[k], ...(resto as any)[k] }
+        for (const k of ['perfil', 'culta', 'zorro', 'voz', 'patrones', 'modulos', 'ajustes', 'agenda', 'ancla', 'plata']) mezcla[k] = { ...(base as any)[k], ...(resto as any)[k] }
         set(mezcla)
       },
-      borrarTodo: () => { try { localStorage.removeItem(CLAVE_FOTOS); localStorage.removeItem(CLAVE_TABLERO) } catch { /* nada */ } set(vacio()) },
+      borrarTodo: () => { try { localStorage.removeItem(CLAVE_FOTOS); localStorage.removeItem(CLAVE_TABLERO); localStorage.removeItem(CLAVE_RECU) } catch { /* nada */ } borrarMuseo(); set(vacio()) },
     }),
     { name: CLAVE, version: 1 },
   ),
@@ -101,6 +111,9 @@ export const useDatos = create<Datos & Acciones>()(
 export const FOTOS_PUBLICAS = [1, 2, 3, 4, 5].map((n) => `${import.meta.env.BASE_URL}fotos/f${n}.jpg`)
 export const leerTablero = (): any[] => { try { const t = JSON.parse(localStorage.getItem(CLAVE_TABLERO) || '[]'); return Array.isArray(t) ? t : [] } catch { return [] } }
 export const guardarTablero = (t: any[]) => { try { localStorage.setItem(CLAVE_TABLERO, JSON.stringify(t)); return true } catch { return false } }
+/** Fotos de los recuerdos: aparte del estado principal para no hacerlo pesado. { idRecuerdo: dataURL } */
+export const leerFotosRec = (): Record<string, string> => { try { const t = JSON.parse(localStorage.getItem(CLAVE_RECU) || '{}'); return t && typeof t === 'object' && !Array.isArray(t) ? t : {} } catch { return {} } }
+export const guardarFotosRec = (t: Record<string, string>) => { try { localStorage.setItem(CLAVE_RECU, JSON.stringify(t)); return true } catch { return false } }
 export const fotosGuardadas = (): string[] => {
   try { const propias = JSON.parse(localStorage.getItem(CLAVE_FOTOS) || '[]'); if (Array.isArray(propias) && propias.length) return propias } catch { /* sin fotos propias */ }
   return FOTOS_PUBLICAS
@@ -110,6 +123,7 @@ export const exportar = (s: Datos) => {
   for (const k of Object.keys(vacio())) limpio[k] = (s as any)[k]
   limpio.fotos = fotosGuardadas()
   limpio.tablero = leerTablero()
+  limpio.fotosRecuerdos = leerFotosRec()
   return limpio
 }
 

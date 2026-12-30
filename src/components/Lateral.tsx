@@ -9,6 +9,7 @@ import { Anillo } from './ui'
 
 const GRUPOS: { t: string; e: string; m: MundoId[] }[] = [
   { t: 'Tu día', e: '☀️', m: ['hoy', 'agenda', 'pausa', 'camino'] },
+  { t: 'Tu vida', e: '💞', m: ['amigos', 'museo', 'pendientes', 'plata', 'lista'] },
   { t: 'Practicar', e: '💪', m: ['coach', 'habla', 'culta', 'zorro', 'voz', 'retos', 'puente'] },
   { t: 'Crecer', e: '🌱', m: ['mapa', 'logros', 'tablero', 'expediente', 'patrones', 'bitacora', 'calendario'] },
   { t: 'Tú', e: '🔑', m: ['ajustes'] },

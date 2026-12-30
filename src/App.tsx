@@ -3,6 +3,7 @@ import { Component, lazy, ReactNode, Suspense, useEffect, useRef, useState } fro
 import { Arcade } from './components/Juegos'
 import Decor from './components/Decor'
 import Escena from './components/Escenas'
+import { MuseoBienvenida } from './components/MuseoUI'
 import QuizModal from './components/QuizModal'
 import Mascota from './components/Mascota'
 import Lateral from './components/Lateral'
@@ -31,6 +32,11 @@ const PAGINAS: Record<MundoId, any> = {
   expediente: lazy(() => import('./pages/Expediente')),
   patrones: lazy(() => import('./pages/Patrones')),
   logros: lazy(() => import('./pages/Logros')),
+  amigos: lazy(() => import('./pages/Amigos')),
+  museo: lazy(() => import('./pages/Museo')),
+  pendientes: lazy(() => import('./pages/Pendientes')),
+  plata: lazy(() => import('./pages/Plata')),
+  lista: lazy(() => import('./pages/Lista')),
   ajustes: lazy(() => import('./pages/Ajustes')),
 }
 const leerRuta = (): MundoId => { const h = location.hash.replace('#/', '').replace('#', '') as MundoId; return ORDEN.includes(h) ? h : 'hoy' }
@@ -90,6 +96,7 @@ export default function App() {
       <Arcade />
       <QuizModal />
       <Mascota />
+      <MuseoBienvenida ruta={ruta} />
       <Lateral ruta={ruta} />
 
       <main id="contenido" className="contenido">

@@ -9,6 +9,8 @@ export function Tilt({ children, className = '', as = 'div', ...p }: any) {
   const ref = useRef<HTMLElement>(null)
   const mover = (e: React.PointerEvent) => {
     if (e.pointerType === 'touch') return
+    // Sobre botones y campos la tarjeta se queda quieta, para que el clic nunca se corra de lugar
+    if ((e.target as HTMLElement).closest?.('button, input, select, textarea, label, a, summary')) { ref.current!.style.setProperty('--tx', '0'); ref.current!.style.setProperty('--ty', '0'); return }
     const r = ref.current!.getBoundingClientRect()
     ref.current!.style.setProperty('--tx', String(((e.clientX - r.left) / r.width - 0.5) * 2))
     ref.current!.style.setProperty('--ty', String(((e.clientY - r.top) / r.height - 0.5) * 2))

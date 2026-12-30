@@ -262,6 +262,7 @@ export function tendencia(evs: any[]) {
 
 /* ───────── 7) Plan de hoy: qué conviene hacer, con su porqué ───────── */
 import { BLOQUES_CULTA } from '../data/estructura'
+import { proximosCumples } from './gente'
 import { bloqueCulta, hoyISO, queToca, sumar as sumarDias } from './fechas'
 import { enlacesTema, temaSugerido } from './recursos'
 import { proximasFechas, puntosDia, repasosPendientes, siguientePilar } from '../store'
@@ -276,6 +277,10 @@ export function planDeHoy(s: any): { pasos: Paso[]; tema?: ReturnType<typeof tem
   if ((s.animo || {})[hoy]?.energia === 1) { pasos.push({ id: 'baja', emoji: '🪫', titulo: 'Hoy toca la versión mínima', detalle: 'Energía baja: con el check-in basta. Si quieres algo extra, una pausa de respiración de 1 minuto.', por: 'Tu proyecto lo dice: con poca energía se baja la exigencia, no se abandona.', ir: { tipo: 'ruta', ruta: 'pausa' } }); return { pasos } }
   const pf = proximasFechas(s)[0]
   if (pf && pf.faltan >= 0 && pf.faltan <= 3) pasos.push({ id: 'fecha', emoji: '📌', titulo: `${pf.titulo} · ${pf.faltan === 0 ? 'es hoy' : pf.faltan === 1 ? 'mañana' : `en ${pf.faltan} días`}`, detalle: pf.nota ? `Primer paso: ${pf.nota}` : 'Un paso pequeño hoy, aunque sean 10 minutos.', por: 'Tu mejor talento es cumplir cuando hay fecha: aquí la fecha manda.', ir: { tipo: 'ruta', ruta: 'agenda' } })
+  const cum = proximosCumples(s.amigos || [], hoy)[0]
+  if (cum && cum.faltan <= 1) pasos.push({ id: 'cumple', emoji: '🎂', titulo: `Cumple de ${cum.amigo.nombre.split(' ')[0]} · ${cum.faltan === 0 ? 'es hoy' : 'mañana'}`, detalle: 'Un mensaje de una línea basta. Si quieres, usa una idea ya armada.', por: 'Las amistades se sostienen con gestos chiquitos a tiempo.', ir: { tipo: 'ruta', ruta: 'amigos' } } as any)
+  const penHoy = (s.pendientes || []).filter((x: any) => !x.hecho && x.cuando === 'hoy')
+  if (penHoy.length && !reingreso) pasos.push({ id: 'pendientes', emoji: '✅', titulo: `${penHoy.length} pendiente${penHoy.length > 1 ? 's' : ''} para hoy`, detalle: penHoy.slice(0, 2).map((x: any) => x.texto).join(' · '), por: 'Sacarlos de la cabeza y cerrarlos libera espacio mental.', ir: { tipo: 'ruta', ruta: 'pendientes' } } as any)
   if (reingreso) return { pasos: pasos.length ? pasos : [{ id: 'respira', emoji: '🌱', titulo: 'Hoy basta con lo mínimo', detalle: 'Estás en Reingreso: lo extra es opcional.', por: 'Protocolo de tu propio proyecto.', ir: { tipo: 'ruta', ruta: 'calendario' } }] }
   if (toca === 'culta') {
     tema = temaSugerido(s.culta.sesiones, bloqueCulta())

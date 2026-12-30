@@ -1,0 +1,48 @@
+import { aFecha, dif, esISO, hoyISO, iso } from './fechas'
+
+export const COLORES_AMIGOS = ['var(--rosa)', 'var(--lila)', 'var(--celeste)', 'var(--mostaza)', 'var(--menta)', 'var(--durazno)', 'var(--mandarina)']
+
+/** Próxima vez que cae el cumpleaños (el año no importa). */
+export const proximoCumple = (cumple: string, hoy = hoyISO()) => {
+  if (!esISO(cumple)) return null
+  const d = aFecha(cumple)
+  const y = aFecha(hoy).getFullYear()
+  let f = iso(new Date(y, d.getMonth(), d.getDate()))
+  if (dif(f, hoy) < 0) f = iso(new Date(y + 1, d.getMonth(), d.getDate()))
+  return { fecha: f, faltan: dif(f, hoy) }
+}
+export const proximosCumples = (amigos: any[], hoy = hoyISO()) =>
+  (amigos || []).map((a) => ({ a, c: proximoCumple(a.cumple, hoy) })).filter((x) => x.c).map((x) => ({ amigo: x.a, ...x.c! })).sort((p, q) => p.faltan - q.faltan)
+
+export const diasDesde = (f?: string, hoy = hoyISO()) => (esISO(f || '') ? dif(hoy, f!) : null)
+export const haceCuanto = (n: number | null) => n === null ? 'sin registrar' : n <= 0 ? 'hoy' : n === 1 ? 'ayer' : n < 14 ? `hace ${n} días` : n < 60 ? `hace ${Math.round(n / 7)} semanas` : `hace ${Math.round(n / 30)} meses`
+export const cuentaCumple = (n: number) => n === 0 ? '¡es hoy! 🎉' : n === 1 ? 'mañana' : `en ${n} días`
+
+export const ETIQUETAS: [string, string, string][] = [['risa', '😂', 'Risa'], ['bonito', '🥹', 'Bonito'], ['salida', '✈️', 'Salida'], ['comida', '🍽️', 'Comida'], ['charla', '💬', 'Charla'], ['fiesta', '🎂', 'Celebración'], ['apoyo', '🫂', 'Apoyo'], ['agridulce', '🌧️', 'Agridulce']]
+export const emojiEtiqueta = (k: string) => ETIQUETAS.find((e) => e[0] === k)?.[1] || '💞'
+
+/** Un recuerdo agridulce o marcado "solo para mí" nunca sale solo en otras pantallas. */
+export const esPrivado = (r: any) => !!r.privado || r.etiqueta === 'agridulce'
+
+/** Ideas de mensaje armadas con lo que tú misma guardaste (no inventa nada sobre la persona). */
+export const ideasMensaje = (a: any, recs: any[], hoy = hoyISO()): string[] => {
+  const n = String(a.nombre || '').split(' ')[0]
+  const out: string[] = []
+  const suyos = recs.filter((r) => (r.con || []).includes(a.id) && !esPrivado(r))
+  if (suyos.length) { const r = suyos[Math.floor(Math.random() * suyos.length)]; out.push(`Oye ${n}, me acordé de “${r.titulo}” ${emojiEtiqueta(r.etiqueta)} ¿te acuerdas?`) }
+  const c = proximoCumple(a.cumple, hoy)
+  if (c && c.faltan <= 14) out.push(c.faltan === 0 ? `¡Feliz cumpleaños, ${n}! 🎂 Gracias por existir en mi vida. Te quiero harto.` : `${n}, ya casi es tu cumple 🎂 ¿qué plan armamos?`)
+  const gusto = String(a.gustos || '').split(/[,;\n]/).map((x) => x.trim()).filter(Boolean)[0]
+  if (gusto) out.push(`${n}, vi algo de ${gusto} y pensé en ti 😊`)
+  out.push(`${n}, pensé en ti hoy. ¿Cómo vas con todo? 💛`, `¿Un café de 30 minutos esta semana, ${n}? Tú eliges el lugar ☕`, `${n}, te mando un audio largo cuando pueda 🫂 ¿cómo estás de verdad?`)
+  return out.slice(0, 4)
+}
+
+export const soles = (n: number) => `S/ ${(Number(n) || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+
+export const reducirFoto = (f: File, max = 520, calidad = 0.72): Promise<string> => new Promise((ok, no) => {
+  const r = new FileReader()
+  r.onload = () => { const img = new Image(); img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', calidad)) }; img.onerror = no; img.src = String(r.result) }
+  r.onerror = no; r.readAsDataURL(f)
+})
+export const copiar = async (t: string) => { try { await navigator.clipboard.writeText(t); return true } catch { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); return true } catch { return false } finally { a.remove() } } }

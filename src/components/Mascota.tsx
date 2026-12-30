@@ -95,7 +95,7 @@ export default function Mascota() {
   }, [s.checkins, s.expediente, s.distorsiones, s.quizzes, s.evaluaciones, s.zorro, s.fechas, s.alterEgo, s.fasesReg, s.retomas, s.cargado, s.ancla])
 
   // El globo se recoge solo a los 9 segundos
-  useEffect(() => { if (!abierto) return; setAuto(true); const t = setTimeout(() => { setAuto(false); toggle(false) }, 9000); return () => clearTimeout(t) }, [k])
+  useEffect(() => { if (!abierto) return; setAuto(true); const t = setTimeout(() => { setAuto(false); toggle(false) }, 7000); return () => clearTimeout(t) }, [k])
 
   if (!s.cargado || s.ajustes.mascotaVisible === false) return null
   const quieto = sinMovimiento()

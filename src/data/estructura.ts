@@ -22,10 +22,15 @@ export const MUNDOS = {
   expediente: { id: 'expediente', nombre: 'Expediente', emoji: '🕵️', color: 'var(--rosa)', frase: 'Esto también cuenta' },
   patrones: { id: 'patrones', nombre: 'Patrones', emoji: '🔍', color: 'var(--celeste)', frase: 'Lo que dicen tus datos' },
   logros: { id: 'logros', nombre: 'Logros', emoji: '🏆', color: 'var(--mostaza)', frase: 'Niveles, insignias, misiones' },
+  amigos: { id: 'amigos', nombre: 'Amigos', emoji: '💞', color: 'var(--rosa)', frase: 'Tu gente y sus recuerdos' },
+  museo: { id: 'museo', nombre: 'Museo', emoji: '🏛️', color: 'var(--durazno)', frase: 'Tus fotos, como en una galería' },
+  pendientes: { id: 'pendientes', nombre: 'Pendientes', emoji: '✅', color: 'var(--celeste)', frase: 'Tareas, compras, lo del día' },
+  plata: { id: 'plata', nombre: 'Plata', emoji: '💰', color: 'var(--menta)', frase: 'Gastos, presupuesto y ahorro' },
+  lista: { id: 'lista', nombre: 'Mi lista', emoji: '📚', color: 'var(--lila)', frase: 'Libros, series, lugares, recetas' },
   ajustes: { id: 'ajustes', nombre: 'Datos', emoji: '⚙️', color: 'var(--crema-2)', frase: 'Guardar, importar, módulos' },
 } as const
 export type MundoId = keyof typeof MUNDOS
-export const ORDEN: MundoId[] = ['hoy', 'agenda', 'coach', 'habla', 'puente', 'retos', 'camino', 'mapa', 'culta', 'zorro', 'voz', 'pausa', 'calendario', 'bitacora', 'tablero', 'expediente', 'patrones', 'logros', 'ajustes']
+export const ORDEN: MundoId[] = ['hoy', 'agenda', 'coach', 'habla', 'puente', 'retos', 'camino', 'mapa', 'culta', 'zorro', 'voz', 'pausa', 'calendario', 'bitacora', 'tablero', 'expediente', 'patrones', 'logros', 'amigos', 'museo', 'pendientes', 'plata', 'lista', 'ajustes']
 
 export const NIVELES = [
   { min: 0, emoji: '🐛', nombre: 'Larva Cansada', frase: 'Todo inicio cuenta, aunque no lo sientas todavía.' },
