@@ -2,8 +2,8 @@ import { motion } from 'motion/react'
 import { useMemo, useState } from 'react'
 import { irA } from '../App'
 import { FASES } from '../data/estructura'
-import { hoyISO, sumar } from '../lib/fechas'
-import { copiar, cuentaCumple, diasDesde, emojiEtiqueta, esPrivado, haceCuanto, mensajesCumple, proximosCumples, soles } from '../lib/gente'
+import { dif, hoyISO, sumar } from '../lib/fechas'
+import { adivinarTipo, colorMomento, copiar, cuentaCumple, emojiMomento, diasDesde, emojiEtiqueta, esPrivado, haceCuanto, mensajesCumple, proximosCumples, soles } from '../lib/gente'
 import { puntosDia, useDatos } from '../store'
 import { decir, Hoja, sinMovimiento, Tilt } from './ui'
 
@@ -136,6 +136,7 @@ export function TarjetaVida() {
       {fila('✅', hoyP.length ? `${hoyP.length} pendiente${hoyP.length > 1 ? 's' : ''} hoy` : 'Sin pendientes hoy', 'pendientes', hoyP[0]?.texto || 'Agrega lo que no quieres olvidar')}
       {fila('🛒', compras ? `${compras} cosa${compras > 1 ? 's' : ''} por comprar` : 'Lista de compras vacía', 'pendientes', 'Tu lista, lista para WhatsApp')}
       {fila('💰', s.plata.presupuesto ? `${soles(gasto)} de ${soles(s.plata.presupuesto)}` : `${soles(gasto)} gastados este mes`, 'plata', s.plata.presupuesto ? `Te quedan ${soles(Math.max(0, s.plata.presupuesto - gasto))}` : 'Pon un plan de gasto y míralo avanzar')}
+      {fila('🧩', (s.proyectos || []).filter((p: any) => p.estado === 'marcha').length ? `${(s.proyectos || []).filter((p: any) => p.estado === 'marcha').length} proyecto${(s.proyectos || []).filter((p: any) => p.estado === 'marcha').length > 1 ? 's' : ''} en marcha` : 'Tus proyectos y planes', 'proyectos', ((s.proyectos || []).filter((p: any) => p.estado === 'marcha').map((p: any) => (p.pasos || []).find((x: any) => !x.hecho)).filter(Boolean)[0]?.texto) || 'Un objetivo, partido en pasos chiquitos')}
       {fila('📚', s.lista.filter((x: any) => x.estado === 'por').length ? `${s.lista.filter((x: any) => x.estado === 'por').length} cosas por descubrir` : 'Tu lista de descubrimientos', 'lista', 'Libros, series, lugares, recetas')}
     </Tilt>
   )
@@ -184,5 +185,31 @@ export function CumpleHoy() {
         </div>
       ))}
     </div>
+  )
+}
+
+
+/** Captura rápida de un momentito + uno de tus momentos bonitos, elegido por día. */
+export function TarjetaMomento() {
+  const s = useDatos()
+  const hoy = hoyISO()
+  const [t, setT] = useState('')
+  const seguros = (s.momentos || []).filter((m: any) => !m.privado)
+  const m = seguros.length ? seguros[Number(hoy.replaceAll('-', '')) % seguros.length] : null
+  const guardar = () => {
+    const x = t.trim(); if (!x) return
+    const k = adivinarTipo(x); s.agregar('momentos', { texto: x, tipo: k, fecha: hoy, privado: false, fav: false }); setT('')
+    decir(<>Guardado {emojiMomento(k)} Qué bueno que lo anotaste</>, true)
+  }
+  const falta = m ? dif(hoy, m.fecha) : 0
+  return (
+    <Tilt className="color pila" style={{ ['--mundo' as any]: 'var(--mostaza)' }}>
+      <div className="entre"><span className="eyebrow">🍦 Una cosita buena de hoy</span><button className="pill" style={{ background: 'rgba(255,255,255,.8)' }} onClick={() => irA('momentos')}>Momentitos →</button></div>
+      <form className="fila" style={{ flexWrap: 'nowrap' }} onSubmit={(e) => { e.preventDefault(); guardar() }}>
+        <input className="captura-input crece" aria-label="Escribe una cosita buena de hoy" placeholder="Hoy me comí un heladito y me gustó 🍦" maxLength={280} value={t} onChange={(e) => setT(e.target.value)} />
+        <button className="btn" type="submit">Guardar</button>
+      </form>
+      {m && <div className="item" style={{ background: 'rgba(255,255,255,.7)', borderLeft: `6px solid ${colorMomento(m.tipo)}` }}><span className="chico suave">Para recordar · {falta <= 0 ? 'de hoy' : falta === 1 ? 'de ayer' : falta < 30 ? `hace ${falta} días` : (Math.max(1, Math.round(falta / 30)) === 1 ? 'hace 1 mes' : `hace ${Math.round(falta / 30)} meses`)}</span><b>{emojiMomento(m.tipo)} {m.texto}</b></div>}
+    </Tilt>
   )
 }

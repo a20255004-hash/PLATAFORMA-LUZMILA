@@ -10,7 +10,7 @@ import { bonita } from '../lib/fechas'
 import { proximasFechas } from '../store'
 import FichaTema from '../components/FichaTema'
 import { MuseoHoy } from '../components/MuseoUI'
-import { Constelacion, CumpleHoy, Galeria, SemanaViva, TarjetaGente, TarjetaVida } from '../components/Visuales'
+import { Constelacion, CumpleHoy, Galeria, SemanaViva, TarjetaGente, TarjetaMomento, TarjetaVida } from '../components/Visuales'
 import { useCoach, useCultaTab } from '../lib/coachEstado'
 import { Anillo, Barra, Cuenta, decir, DeDonde, Sello, sinMovimiento, Sube, Tilt, Titulo3D } from '../components/ui'
 import { BLOQUES_CULTA, FRASES_HOY, MUNDOS } from '../data/estructura'
@@ -131,6 +131,7 @@ export default function Hoy() {
             {plan.tema && <div><button className="pill" onClick={() => { useCultaTab.getState().poner('ruleta'); irA('culta') }}>🎡 No me late este tema: girar la ruleta</button></div>}
           </Tilt>
         </Sube>}
+        {s.cargado && <Sube className="c12"><TarjetaMomento /></Sube>}
         {s.cargado && <Sube className="c7"><div className="card pila" style={{ height: '100%' }}>
           <div className="entre"><span className="eyebrow">📌 Próximas fechas</span><button className="pill" onClick={() => irA('agenda')}>Agenda →</button></div>
           {proximasFechas(s).slice(0, 3).length ? proximasFechas(s).slice(0, 3).map((x) => <div key={x.id} className="item chico" style={{ background: x.faltan <= 1 ? 'var(--mostaza)' : undefined }}><b>{x.titulo}</b><span className="suave">{bonita(x.fecha)} · {x.faltan < 0 ? `pasó hace ${-x.faltan} d · ¿la cerraste?` : x.faltan === 0 ? 'es hoy' : x.faltan === 1 ? 'mañana' : `en ${x.faltan} días`}</span></div>) : <p className="chico suave">Sin fechas. Agrega la próxima entrega o examen en la Agenda: tú cumples cuando hay fecha.</p>}

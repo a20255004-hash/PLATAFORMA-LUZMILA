@@ -37,6 +37,8 @@ const PAGINAS: Record<MundoId, any> = {
   pendientes: lazy(() => import('./pages/Pendientes')),
   plata: lazy(() => import('./pages/Plata')),
   lista: lazy(() => import('./pages/Lista')),
+  proyectos: lazy(() => import('./pages/Proyectos')),
+  momentos: lazy(() => import('./pages/Momentos')),
   ajustes: lazy(() => import('./pages/Ajustes')),
 }
 const leerRuta = (): MundoId => { const h = location.hash.replace('#/', '').replace('#', '') as MundoId; return ORDEN.includes(h) ? h : 'hoy' }

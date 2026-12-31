@@ -59,3 +59,25 @@ export const mensajesCumple = (a: any, recs: any[]): string[] => {
   const corto = `¡Feliz cumple, ${n}! 🎂✨ Que sea un día lindo, de los que se recuerdan.`
   return [tierno, divertido, corto]
 }
+
+/** Momentitos: cositas buenas, grandes o chiquitas. */
+export const TIPOS_MOMENTO: [string, string, string, string][] = [
+  ['comida', '🍦', 'Rico', 'var(--mostaza)'], ['lugar', '📍', 'Lugar', 'var(--celeste)'], ['musica', '🎵', 'Música', 'var(--lila)'], ['gente', '💞', 'Gente', 'var(--rosa)'],
+  ['logro', '🌟', 'Logro chiquito', 'var(--lima)'], ['idea', '💡', 'Idea', 'var(--durazno)'], ['gracias', '🙏', 'Gracias', 'var(--menta)'], ['random', '✨', 'Random', 'var(--mandarina)'],
+]
+export const emojiMomento = (k: string) => TIPOS_MOMENTO.find((t) => t[0] === k)?.[1] || '✨'
+export const colorMomento = (k: string) => TIPOS_MOMENTO.find((t) => t[0] === k)?.[3] || 'var(--mandarina)'
+/** Adivina el tipo por lo que escribiste, para que no tengas que elegir nada. */
+export const adivinarTipo = (t: string): string => {
+  const x = t.toLowerCase()
+  const reglas: [string, RegExp][] = [
+    ['comida', /helad|comí|comida|almorc|cené|desayun|café|cafe|pizza|postre|torta|rico|delicios|sabros|jugo|chocolate|snack/],
+    ['musica', /canci|música|musica|cancion|playlist|concierto|bail|cant[eéó]/],
+    ['gente', /mi (mamá|mama|papá|papa|herman|amig|prim|abuel|tía|tia|tío|tio)|amig[ao]s?|familia|abraz|llam[oó]|conversa|charla/],
+    ['logro', /logr[eé]|termin[eé]|aprob|pas[eé] |consegu[ií]|me sali[óo]|por fin|entreg[uü]é|cumpl[ií]/],
+    ['gracias', /agradec|gracias|afortunad|bendec/],
+    ['lugar', /parque|playa|plaza|mirador|cafetería|cafeteria|caminé|camine|paseo|viaj|conoc[ií]|lugar|vista|atardecer|amanecer/],
+    ['idea', /idea|se me ocurri|pensé|pense|quiero probar|descubr/],
+  ]
+  return reglas.find(([, r]) => r.test(x))?.[0] || 'random'
+}
