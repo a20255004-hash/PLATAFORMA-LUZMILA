@@ -262,6 +262,7 @@ export function tendencia(evs: any[]) {
 
 /* ───────── 7) Plan de hoy: qué conviene hacer, con su porqué ───────── */
 import { BLOQUES_CULTA } from '../data/estructura'
+import { anioRitual, enVentanaRitual } from './anio'
 import { proximosCumples } from './gente'
 import { bloqueCulta, dif, hoyISO, queToca, sumar as sumarDias } from './fechas'
 import { enlacesTema, temaSugerido } from './recursos'
@@ -283,6 +284,9 @@ export function planDeHoy(s: any): { pasos: Paso[]; tema?: ReturnType<typeof tem
   if (penHoy.length && !reingreso) pasos.push({ id: 'pendientes', emoji: '✅', titulo: `${penHoy.length} pendiente${penHoy.length > 1 ? 's' : ''} para hoy`, detalle: penHoy.slice(0, 2).map((x: any) => x.texto).join(' · '), por: 'Sacarlos de la cabeza y cerrarlos libera espacio mental.', ir: { tipo: 'ruta', ruta: 'pendientes' } } as any)
   const pry = (s.proyectos || []).filter((p: any) => p.estado === 'marcha' && p.limite && (p.pasos || []).some((x: any) => !x.hecho)).map((p: any) => ({ p, falta: dif(p.limite, hoy) })).filter((x: any) => x.falta >= 0 && x.falta <= 7).sort((a: any, b: any) => a.falta - b.falta)[0]
   if (pry && !reingreso) { const sig = pry.p.pasos.find((x: any) => !x.hecho); pasos.push({ id: 'proyecto', emoji: '🧩', titulo: `${pry.p.titulo} · ${pry.falta === 0 ? 'es hoy' : pry.falta === 1 ? 'mañana' : `en ${pry.falta} días`}`, detalle: `Siguiente paso: ${sig.texto}`, por: 'Con fecha, tú cumples. Un paso chiquito hoy y llegas tranquila.', ir: { tipo: 'ruta', ruta: 'proyectos' } } as any) }
+  if (!reingreso && enVentanaRitual(hoy) && !(s.anios || []).some((a: any) => a.anio === anioRitual(hoy) && a.ritualHecho)) pasos.push({ id: 'anio', emoji: '🎆', titulo: `Tu ritual de año nuevo ${anioRitual(hoy)}`, detalle: 'Cerrar el año con calma y elegir pocas intenciones. Unos 15 minutos; se guarda solo.', por: 'Lo que se piensa con fecha y con un “cómo” se cumple mucho más.', ir: { tipo: 'ruta', ruta: 'anio' } } as any)
+  const ev = (s.eventos || []).map((e: any) => ({ e, falta: dif(e.fecha, hoy) })).filter((x: any) => x.falta >= 0 && x.falta <= 7).sort((a: any, b: any) => a.falta - b.falta)[0]
+  if (ev && !reingreso) { const toca = (ev.e.items || []).filter((x: any) => !x.hecho && (x.diasAntes ?? 0) >= ev.falta); if (toca.length) pasos.push({ id: 'evento', emoji: '🎒', titulo: `${ev.e.titulo} · ${ev.falta === 0 ? 'es hoy' : ev.falta === 1 ? 'mañana' : `en ${ev.falta} días`}`, detalle: `Toca alistar: ${toca.slice(0, 2).map((x: any) => x.texto).join(' · ')}${toca.length > 2 ? ` y ${toca.length - 2} más` : ''}`, por: 'Resolver un poquito cada día evita la carrera del último momento.', ir: { tipo: 'ruta', ruta: 'eventos' } } as any) }
   if (reingreso) return { pasos: pasos.length ? pasos : [{ id: 'respira', emoji: '🌱', titulo: 'Hoy basta con lo mínimo', detalle: 'Estás en Reingreso: lo extra es opcional.', por: 'Protocolo de tu propio proyecto.', ir: { tipo: 'ruta', ruta: 'calendario' } }] }
   if (toca === 'culta') {
     tema = temaSugerido(s.culta.sesiones, bloqueCulta())

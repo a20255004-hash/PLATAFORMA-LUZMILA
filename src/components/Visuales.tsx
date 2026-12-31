@@ -1,9 +1,11 @@
 import { motion } from 'motion/react'
 import { useMemo, useState } from 'react'
+import Fuegos from './Fuegos'
 import { irA } from '../App'
 import { FASES } from '../data/estructura'
 import { dif, hoyISO, sumar } from '../lib/fechas'
-import { adivinarTipo, colorMomento, copiar, cuentaCumple, emojiMomento, diasDesde, emojiEtiqueta, esPrivado, haceCuanto, mensajesCumple, proximosCumples, soles } from '../lib/gente'
+import { anioRitual, enVentanaRitual, intencionDelDia, periodoRevision } from '../lib/anio'
+import { adivinarTipo, colorMomento, copiar, cuentaCumple, emojiEsencia, emojiMomento, esenciaDelDia, diasDesde, emojiEtiqueta, esPrivado, haceCuanto, mensajesCumple, proximosCumples, soles } from '../lib/gente'
 import { puntosDia, useDatos } from '../store'
 import { decir, Hoja, sinMovimiento, Tilt } from './ui'
 
@@ -212,4 +214,64 @@ export function TarjetaMomento() {
       {m && <div className="item" style={{ background: 'rgba(255,255,255,.7)', borderLeft: `6px solid ${colorMomento(m.tipo)}` }}><span className="chico suave">Para recordar · {falta <= 0 ? 'de hoy' : falta === 1 ? 'de ayer' : falta < 30 ? `hace ${falta} días` : (Math.max(1, Math.round(falta / 30)) === 1 ? 'hace 1 mes' : `hace ${Math.round(falta / 30)} meses`)}</span><b>{emojiMomento(m.tipo)} {m.texto}</b></div>}
     </Tilt>
   )
+}
+
+
+/** El próximo plan, con cuenta regresiva y lo que toca alistar. */
+export function TarjetaPlan() {
+  const s = useDatos()
+  const hoy = hoyISO()
+  const e = (s.eventos || []).filter((x: any) => dif(x.fecha, hoy) >= 0).sort((a: any, b: any) => a.fecha.localeCompare(b.fecha))[0]
+  if (!e) return (
+    <Tilt className="pila" style={{ height: '100%' }}><span className="eyebrow">🏖️ Tus planes</span><p className="serif" style={{ fontSize: 20 }}>¿Hay algo lindo por delante? Guárdalo con su lista de cosas por alistar.</p><div><button className="btn s" onClick={() => irA('eventos')}>＋ Nuevo plan</button></div></Tilt>
+  )
+  const falta = dif(e.fecha, hoy), h = e.items.filter((x: any) => x.hecho).length
+  const toca = e.items.filter((x: any) => !x.hecho && (x.diasAntes ?? 0) >= falta)
+  return (
+    <Tilt className="color pila" style={{ height: '100%', ['--mundo' as any]: 'var(--celeste)' }}>
+      <div className="entre"><span className="eyebrow">🏖️ Tu próximo plan</span><button className="pill" style={{ background: 'rgba(255,255,255,.8)' }} onClick={() => irA('eventos')}>Planes →</button></div>
+      <b className="display" style={{ fontSize: 'clamp(26px, 4vw, 40px)', lineHeight: 1.05 }}>{e.titulo}</b>
+      <span className="chico"><b>{falta === 0 ? '¡Es hoy! 🎉' : falta === 1 ? 'Es mañana' : `Faltan ${falta} días`}</b>{e.items.length ? ` · 🎒 alistado ${h}/${e.items.length}` : ''}</span>
+      {toca.slice(0, 2).map((x: any) => <div key={x.id} className="item chico" style={{ background: 'rgba(255,255,255,.75)' }}>👉 {x.texto}</div>)}
+    </Tilt>
+  )
+}
+
+/** Una cosa sobre ti, para recordarte quién eres. */
+export function TarjetaEsencia() {
+  const s = useDatos()
+  const hoy = hoyISO()
+  const x = esenciaDelDia(s.esencia || [], hoy)
+  return (
+    <Tilt className="color pila" style={{ height: '100%', ['--mundo' as any]: 'var(--rosa)' }}>
+      <div className="entre"><span className="eyebrow">💫 Tu esencia</span><button className="pill" style={{ background: 'rgba(255,255,255,.8)' }} onClick={() => irA('esencia')}>Abrir →</button></div>
+      {x ? <><p className="serif" style={{ fontSize: 'clamp(19px, 2.6vw, 24px)', lineHeight: 1.35 }}>{emojiEsencia(x.cat)} “{x.texto}”</p><span className="chico suave">Cosa n.º {x.n} sobre ti · {(s.esencia || []).length} en total</span></>
+        : <><p className="serif" style={{ fontSize: 20 }}>Aquí vive quién eres: tus gustos, sueños y manías. Empieza tu lista de “50 cosas sobre mí”.</p><div><button className="btn s" onClick={() => irA('esencia')}>Escribir la primera</button></div></>}
+    </Tilt>
+  )
+}
+
+/** Mi año: invitación al ritual, carta, revisión de trimestre o la intención del día. */
+export function TarjetaAnio() {
+  const s = useDatos()
+  const hoy = hoyISO(), y = Number(hoy.slice(0, 4)), rit = anioRitual(hoy)
+  const entRit = (s.anios || []).find((a: any) => a.anio === rit)
+  const carta = (s.anios || []).find((a: any) => a.carta && a.cartaAbrir && a.cartaAbrir <= hoy && !a.cartaAbierta)
+  const per = periodoRevision(hoy), entY = (s.anios || []).find((a: any) => a.anio === y)
+  const intenciones = (entY?.intenciones || []).filter((i: any) => i.estado === 'curso')
+  const hecha = per && entY?.revisiones?.some((r: any) => r.fecha >= per.slice(0, 4) + '-01-01' && periodoRevision(r.fecha) === per)
+  const pasoHoy = (i: any) => { s.agregar('pendientes', { texto: i.como || `Dar un paso: ${i.texto}`, cuando: 'hoy', cat: 'yo', hecho: false, hechoEn: '', limite: '', fechaId: '', foco: true }); decir('Quedó en tus pendientes de hoy ⭐') }
+  if (carta) return <Tilt className="color pila" style={{ ['--mundo' as any]: 'var(--mostaza)' }}><span className="eyebrow">✉️ Una carta para ti</span><b className="display" style={{ fontSize: 'clamp(24px, 4vw, 38px)' }}>Te escribiste una carta y ya es hora de abrirla</b><div><button className="btn" onClick={() => irA('anio')}>Abrirla</button></div></Tilt>
+  if (enVentanaRitual(hoy) && !entRit?.ritualHecho) return (
+    <Tilt className="color pila" style={{ ['--mundo' as any]: 'var(--lila)', position: 'relative', overflow: 'hidden' }}>
+      <Fuegos n={5} />
+      <span className="eyebrow" style={{ position: 'relative' }}>🎆 Cambio de año</span><b className="display" style={{ fontSize: 'clamp(28px, 5vw, 52px)', lineHeight: 1.02, position: 'relative' }}>Cierra {rit - 1}, abre {rit}</b>
+      <p style={{ maxWidth: 560, position: 'relative' }}>Un ritual de unos 15 minutos: mirar lo que lograste, soltar, elegir pocas intenciones y dejarte una carta. {entRit ? 'Lo dejaste a medias: sigues donde quedaste.' : ''}</p>
+      <div style={{ position: 'relative' }}><button className="btn" onClick={() => irA('anio')}>{entRit ? 'Seguir mi ritual' : 'Empezar mi ritual'}</button></div>
+    </Tilt>
+  )
+  if (per && entY && intenciones.length && !hecha) return <Tilt className="color pila" style={{ ['--mundo' as any]: 'var(--lila)' }}><span className="eyebrow">🔎 Revisión del trimestre</span><b className="display" style={{ fontSize: 'clamp(24px, 4vw, 38px)' }}>¿Cómo vas con tus intenciones de {y}?</b><p>Tienes {intenciones.length} en curso. Mirarlas un minuto ya cuenta.</p><div><button className="btn" onClick={() => irA('anio')}>Revisarlas</button></div></Tilt>
+  const d = intencionDelDia(s.anios || [], hoy)
+  if (d) return <Tilt className="color pila" style={{ ['--mundo' as any]: 'var(--lila)' }}><div className="entre"><span className="eyebrow">🎆 Dijiste que querías… ({d.entrada.anio})</span><button className="pill" style={{ background: 'rgba(255,255,255,.8)' }} onClick={() => irA('anio')}>Mi año →</button></div><b className="display" style={{ fontSize: 'clamp(24px, 4vw, 38px)', lineHeight: 1.05 }}>{d.intencion.texto}</b>{d.intencion.como && <span className="chico">Tu plan: <b>{d.intencion.como}</b></span>}<div><button className="btn s" onClick={() => pasoHoy(d.intencion)}>☀️ Un paso hoy</button></div></Tilt>
+  return null
 }

@@ -29,10 +29,13 @@ export const MUNDOS = {
   lista: { id: 'lista', nombre: 'Mi lista', emoji: '📚', color: 'var(--lila)', frase: 'Libros, series, lugares, recetas' },
   proyectos: { id: 'proyectos', nombre: 'Proyectos', emoji: '🧩', color: 'var(--mandarina)', frase: 'Objetivos, proyectos y planes' },
   momentos: { id: 'momentos', nombre: 'Momentitos', emoji: '🍦', color: 'var(--mostaza)', frase: 'Cositas buenas, grandes o chiquitas' },
+  eventos: { id: 'eventos', nombre: 'Planes', emoji: '🏖️', color: 'var(--celeste)', frase: 'Eventos futuros y qué alistar' },
+  anio: { id: 'anio', nombre: 'Mi año', emoji: '🎆', color: 'var(--lila)', frase: 'Ritual, intenciones y cartas al futuro' },
+  esencia: { id: 'esencia', nombre: 'Esencia', emoji: '💫', color: 'var(--rosa)', frase: '50 cosas sobre ti, y las que faltan' },
   ajustes: { id: 'ajustes', nombre: 'Datos', emoji: '⚙️', color: 'var(--crema-2)', frase: 'Guardar, importar, módulos' },
 } as const
 export type MundoId = keyof typeof MUNDOS
-export const ORDEN: MundoId[] = ['hoy', 'agenda', 'coach', 'habla', 'puente', 'retos', 'camino', 'mapa', 'culta', 'zorro', 'voz', 'pausa', 'calendario', 'bitacora', 'tablero', 'expediente', 'patrones', 'logros', 'amigos', 'museo', 'pendientes', 'plata', 'lista', 'proyectos', 'momentos', 'ajustes']
+export const ORDEN: MundoId[] = ['hoy', 'agenda', 'coach', 'habla', 'puente', 'retos', 'camino', 'mapa', 'culta', 'zorro', 'voz', 'pausa', 'calendario', 'bitacora', 'tablero', 'expediente', 'patrones', 'logros', 'amigos', 'museo', 'pendientes', 'plata', 'lista', 'proyectos', 'momentos', 'eventos', 'anio', 'esencia', 'ajustes']
 
 export const NIVELES = [
   { min: 0, emoji: '🐛', nombre: 'Larva Cansada', frase: 'Todo inicio cuenta, aunque no lo sientas todavía.' },

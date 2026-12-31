@@ -81,3 +81,35 @@ export const adivinarTipo = (t: string): string => {
   ]
   return reglas.find(([, r]) => r.test(x))?.[0] || 'random'
 }
+
+/** Esencia: "50 cosas sobre mí", que sigues alimentando. */
+export const CATS_ESENCIA: [string, string, string][] = [
+  ['yo', '🪞', 'Quién soy'], ['gustos', '💛', 'Me encanta'], ['suenos', '🌠', 'Sueños'], ['opiniones', '💭', 'Lo que pienso'], ['historia', '📖', 'Mi historia'], ['miedos', '🌧️', 'Miedos y límites'], ['gente', '💞', 'Mi gente'],
+]
+export const emojiEsencia = (k: string) => CATS_ESENCIA.find((c) => c[0] === k)?.[1] || '💫'
+export const PREGUNTAS_ESENCIA = [
+  '¿Qué canción te hace sentir invencible?', '¿Cuál es un olor que te encanta?', '¿Qué haces sin darte cuenta cuando estás feliz?', '¿Qué es lo más valiente que has hecho?', '¿Qué te hacía reír de niña?',
+  '¿Qué lugar te hace sentir en casa?', '¿Qué cosa chiquita te alegra el día?', '¿Qué aprendiste de ti este año?', '¿Qué te gustaría que la gente supiera de ti sin tener que decirlo?', '¿Qué libro o película te cambió algo?',
+  '¿Qué cualidad tuya te gusta más?', '¿Qué plan perfecto tendrías un domingo sin obligaciones?', '¿Qué comida te recuerda a tu casa?', '¿De qué te sientes orgullosa y casi nunca lo dices?', '¿Qué persona te inspira y por qué?',
+]
+export const adivinarCatEsencia = (t: string): string => {
+  const x = t.toLowerCase()
+  const r: [string, RegExp][] = [
+    ['miedos', /miedo|temo|fobia|no me gusta|alergia|ansied|frustr/], ['suenos', /sueño|sueno|algún día|algun dia|quiero (ser|tener|ver|conocer|aprender)|desear|planeo|pienso (adoptar|tener)|meta/],
+    ['gustos', /me encant|amo |favorit|me gusta|disfruto|fascin|me atrae/], ['opiniones', /opini|creo que|pienso que|impopular|cuando muera|defecto/], ['gente', /mi (mamá|mama|papá|papa|familia|herman|amig)|familia/],
+    ['historia', /de pequeña|cuando (era|andaba|estaba)|estudi|trabaj|logré|logre|fracas|experiment|intercambio|secundaria/],
+  ]
+  return r.find(([, re]) => re.test(x))?.[0] || 'yo'
+}
+/** Pasa un texto pegado (lista numerada, viñetas o una por línea) a frases sueltas. */
+export const parsearLista = (t: string): string[] =>
+  t.split(/\r?\n/).map((l) => l.replace(/^\s*(\d+[.)\-:]\s*|[-•*·▪●]\s*)/, '').trim()).filter((l) => l.length > 2)
+export const normaliza = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, '').trim()
+
+/** Una cosa sobre ti, distinta cada día, que no sea sensible. */
+export const esenciaDelDia = (esencia: any[], hoy = hoyISO(), preferir = ''): any | null => {
+  const ok = (esencia || []).filter((x) => !x.sensible)
+  const pref = preferir ? ok.filter((x) => x.cat === preferir) : []
+  const l = pref.length ? pref : ok
+  return l.length ? l[Number(hoy.replaceAll('-', '')) % l.length] : null
+}

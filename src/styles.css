@@ -688,3 +688,37 @@ body.con-hoja .confeti i { animation-play-state: paused; }
 .momento p { font-size: 17px; line-height: 1.45; overflow-wrap: anywhere; }
 /* Títulos largos (MOMENTITOS) caben en una línea en pantallas angostas */
 .t3d.largo .t3d-l { font-size: clamp(40px, 12.5vw, 190px); }
+
+/* ───── Esencia, Planes y Mi año ───── */
+.esencias { columns: 1; column-gap: 16px; }
+@media (min-width: 640px) { .esencias { columns: 2; } }
+@media (min-width: 1100px) { .esencias { columns: 3; } }
+.esencias > * { break-inside: avoid; margin-bottom: 16px; }
+.esencia { position: relative; display: grid; gap: 8px; padding: 18px 18px 12px; border-radius: 20px; background: linear-gradient(160deg, #fff, #ffeef5); border-top: 5px solid var(--rosa); transform: rotate(var(--giro, 0deg)); transition: transform 0.4s var(--ease); box-shadow: 0 1px 2px rgba(18, 48, 42, 0.1), 0 8px 16px rgba(18, 48, 42, 0.08), 0 22px 32px rgba(18, 48, 42, 0.06); }
+.esencia:hover { transform: rotate(0) translateY(-3px); }
+.esencia.sensible { background: linear-gradient(160deg, #fff, #eef0fb); border-top-color: var(--lila); }
+.esencia .num { position: absolute; top: -12px; right: 14px; background: var(--tinta); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 12px; }
+.esencia p { line-height: 1.5; overflow-wrap: anywhere; }
+.esencia-lista { display: grid; gap: 8px; padding-left: 34px; }
+.esencia-lista li { padding: 6px 4px; border-bottom: 1px dashed var(--linea); }
+.esencia-lista li > span { margin-right: 8px; }
+.esencia-lista li::marker { font-family: var(--display); font-weight: 700; color: var(--titulo); }
+.evento { border-top: 6px solid var(--borde, var(--celeste)); }
+.fuegos { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.rafaga { position: absolute; width: 0; height: 0; }
+.rafaga i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); opacity: 0; animation: chispa 2.8s ease-out infinite both; animation-delay: var(--d); }
+@keyframes chispa { 0% { opacity: 0; transform: rotate(var(--a)) translateY(0) scale(1); } 6% { opacity: 1; } 65% { opacity: 1; transform: rotate(var(--a)) translateY(-84px) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-118px) scale(0.2); } }
+@media (prefers-reduced-motion: reduce) { .fuegos { display: none; } }
+.ritual { position: fixed; inset: 0; z-index: 255; display: flex; flex-direction: column; padding: 16px clamp(14px, 4vw, 40px) 22px; background: radial-gradient(ellipse at top, #fffdf2 0%, #f0eaff 55%, #e0f2ec 100%); overflow-y: auto; animation: escena-entra 0.5s var(--ease) both; }
+.ritual-cuerpo { position: relative; z-index: 1; flex: 1 0 auto; display: grid; align-content: center; gap: 18px; max-width: 760px; width: 100%; margin: 0 auto; padding: 18px 0; }
+.ritual-titulo { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 6vw, 56px); line-height: 1.02; color: var(--titulo); }
+.ritual-pasos { display: flex; gap: 6px; flex-wrap: wrap; }
+.ritual-pasos i { height: 6px; flex: 1 0 18px; border-radius: 4px; background: rgba(18, 48, 42, 0.14); transition: background 0.3s; }
+.ritual-pasos i.ya { background: var(--fuerte); }
+.stats { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.stat { display: grid; gap: 2px; padding: 14px; border-radius: 18px; background: rgba(255, 255, 255, 0.85); box-shadow: var(--sombra-s); text-align: center; }
+.stat b { font-family: var(--display); font-size: 40px; line-height: 1; color: var(--titulo); }
+.sobre { display: grid; place-items: center; gap: 8px; padding: 22px; border-radius: 22px; background: linear-gradient(160deg, #fff7e0, #ffe6ef); text-align: center; }
+.sobre .e { font-size: 60px; animation: flota 3.5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .sobre .e { animation: none; } }
+.anio-wrap { margin-top: 18px; } .anio-wrap:empty { display: none; }

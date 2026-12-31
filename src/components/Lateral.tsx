@@ -9,10 +9,10 @@ import { Anillo } from './ui'
 
 const GRUPOS: { t: string; e: string; m: MundoId[] }[] = [
   { t: 'Tu día', e: '☀️', m: ['hoy', 'agenda', 'pausa', 'camino'] },
-  { t: 'Tu vida', e: '💞', m: ['momentos', 'amigos', 'museo', 'proyectos', 'pendientes', 'plata', 'lista'] },
+  { t: 'Tu vida', e: '💞', m: ['momentos', 'amigos', 'museo', 'eventos', 'proyectos', 'pendientes', 'plata', 'lista'] },
   { t: 'Practicar', e: '💪', m: ['coach', 'habla', 'culta', 'zorro', 'voz', 'retos', 'puente'] },
-  { t: 'Crecer', e: '🌱', m: ['mapa', 'logros', 'tablero', 'expediente', 'patrones', 'bitacora', 'calendario'] },
-  { t: 'Tú', e: '🔑', m: ['ajustes'] },
+  { t: 'Crecer', e: '🌱', m: ['anio', 'mapa', 'logros', 'tablero', 'expediente', 'patrones', 'bitacora', 'calendario'] },
+  { t: 'Tú', e: '🔑', m: ['esencia', 'ajustes'] },
 ]
 
 /** Menú lateral siempre visible: en el computador con nombres; en el celular, una barra de íconos que se abre con un toque. */

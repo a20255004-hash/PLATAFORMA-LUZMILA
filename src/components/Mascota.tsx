@@ -1,4 +1,5 @@
-import { proximosCumples } from '../lib/gente'
+import { anioRitual, enVentanaRitual } from '../lib/anio'
+import { esenciaDelDia, proximosCumples } from '../lib/gente'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { create } from 'zustand'
@@ -55,6 +56,7 @@ export function mensajeInicial(s: ReturnType<typeof useDatos.getState>): { msg: 
   const n = s.ajustes.mascotaNombre || 'Atoq'
   const hoy = hoyISO(), c = s.checkins[hoy] || {}
   const prox = proximasFechas(s)[0]
+  if (enVentanaRitual(hoy) && !(s.anios || []).some((a: any) => a.anio === anioRitual(hoy) && a.ritualHecho) && !(s.ajustes as any).anioSilencio?.[hoy.slice(0, 4)]) return { msg: `${saludoHora(n)}. 🎆 Se acerca el cambio de año: tu ritual de ${anioRitual(hoy)} te espera en “Mi año”, cuando quieras. Son unos minutos y se guarda solo.`, humor: 'fiesta' }
   const cumHoy = proximosCumples(s.amigos || [], hoy).find((x) => x.faltan === 0 && x.amigo.felicitado !== hoy.slice(0, 4))
   if (cumHoy) return { msg: `${saludoHora(n)}. ¡Hoy cumple ${cumHoy.amigo.nombre.split(' ')[0]}! 🎂 Un mensajito tuyo le va a alegrar el día. Te dejé ideas en Hoy.`, humor: 'fiesta' }
   const gap = diasEnCero(s)
@@ -66,7 +68,8 @@ export function mensajeInicial(s: ReturnType<typeof useDatos.getState>): { msg: 
   if (hora >= 22 || hora < 5) return { msg: `${saludoHora(n)}. Nada exigente a esta hora: celular afuera, último capítulo y a descansar. Mañana seguimos.`, humor: 'duerme' }
   if (puntosDia(c) === 0 && !c.supervivencia) return { msg: `${saludoHora(n)}. ¿Hacemos el check-in de 10 segundos? Si hoy fue pesado, marca “modo supervivencia”: también cuenta.`, humor: 'feliz' }
   if (puntosDia(c) >= 3) return { msg: `Tres de tres hoy. ${n} está orgulloso de ti 🌟`, humor: 'fiesta' }
-  return { msg: `${saludoHora(n)}. Llevas ${puntosDia(c)} de 3 hoy. Sin apuro, a tu ritmo.`, humor: 'calma' }
+  const es = esenciaDelDia(s.esencia || [], hoy)
+  return { msg: `${saludoHora(n)}. Llevas ${puntosDia(c)} de 3 hoy. Sin apuro, a tu ritmo.${es ? ` Y recuerda: “${es.texto.length > 90 ? es.texto.slice(0, 88) + '…' : es.texto}” 💫` : ''}`, humor: 'calma' }
 }
 
 export default function Mascota() {

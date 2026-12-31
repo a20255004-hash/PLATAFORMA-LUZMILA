@@ -50,6 +50,9 @@ export const vacio = () => ({
   lista: [] as any[],
   proyectos: [] as any[],
   momentos: [] as any[],
+  eventos: [] as any[],
+  anios: [] as any[],
+  esencia: [] as any[],
   modulos: { culta: true, zorro: true, voz: true, extra: [] as any[] },
   ajustes: { reingreso: true, movimiento: 'auto' as 'auto' | 'suave', letraNombre: 'montserrat', letraTitulos: 'condensada', mascotaNombre: 'Atoq', mascotaVisible: true, minimo: false, museoBienvenida: true, ultimoRespaldo: '' },
 })

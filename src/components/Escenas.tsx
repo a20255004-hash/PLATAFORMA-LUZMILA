@@ -236,6 +236,30 @@ const ESCENAS: Record<MundoId, () => ReactElement> = {
       <Estrella x={60} y={56} d={0.2} s={1.2} /><Estrella x={340} y={44} d={0.7} /><Estrella x={110} y={230} d={1.1} s={0.7} />
     </>
   ),
+  eventos: () => (
+    <>
+      <circle cx="318" cy="64" r="30" fill="var(--mostaza)" /><g className="e-giro" style={{ transformOrigin: '318px 64px' }}>{Array.from({ length: 10 }).map((_, i) => <rect key={i} x="316" y="14" width="4" height="12" rx="2" fill="var(--mostaza)" transform={`rotate(${i * 36} 318 64)`} />)}</g>
+      <path d="M0 196c30-16 60-16 90 0s60 16 90 0 60-16 90 0 60 16 90 0 40-10 40-10v74H0Z" fill="var(--celeste)" fillOpacity=".75" /><path d="M0 222c30-12 60-12 90 0s60 12 90 0 60-12 90 0 60 12 90 0 40-8 40-8v52H0Z" fill="var(--menta)" fillOpacity=".7" />
+      <g transform="translate(96 40)"><path d="M0 0v168" {...L} strokeWidth={5} /><g className="e-flota"><path d="M-62 56C-58 6 58 6 62 56Z" fill="var(--mandarina)" /><path d="M-62 56C-40 40-20 40 0 56 20 40 40 40 62 56" fill="none" stroke={B} strokeWidth="4" /></g></g>
+      <g transform="translate(236 150)"><g className="e-flota" style={{ animationDelay: '.7s' }}><rect width="78" height="58" rx="10" fill={B} /><rect x="26" y="-12" width="26" height="14" rx="6" fill="none" stroke={T} strokeOpacity=".5" strokeWidth="4" /><path d="M24 0v58M54 0v58" {...L} /><rect x="30" y="22" width="18" height="12" rx="3" fill="var(--rosa)" /></g></g>
+      <Nube x={30} y={36} s={0.9} /><Estrella x={196} y={30} d={0.4} />
+    </>
+  ),
+  anio: () => (
+    <>
+      {[[90, 70, 'var(--rosa)', 0], [200, 44, 'var(--mostaza)', 0.7], [316, 84, 'var(--celeste)', 1.3], [150, 150, 'var(--lila)', 0.4]].map(([x, y, c, d], i) => <g key={i} transform={`translate(${x} ${y})`}>{Array.from({ length: 12 }).map((_, k) => <g key={k} transform={`rotate(${k * 30})`}><rect className="e-brilla" style={{ animationDelay: `${d}s` }} x="-2.5" y="-44" width="5" height="22" rx="2.5" fill={c as string} /><circle className="e-brilla" style={{ animationDelay: `${Number(d) + 0.15}s` }} cy="-54" r="3.5" fill={c as string} /></g>)}<circle r="6" fill={B} /></g>)}
+      <g transform="translate(262 150)"><g className="e-flota"><circle r="42" fill={B} fillOpacity=".95" /><path d="M0-30v30l20 12" {...L} strokeWidth={4} /><circle r="3" fill={T} fillOpacity=".6" /></g></g>
+      <Estrella x={40} y={40} d={0.2} s={1.2} /><Estrella x={360} y={30} d={0.9} /><Estrella x={60} y={210} d={0.5} s={0.8} />
+    </>
+  ),
+  esencia: () => (
+    <>
+      <g transform="translate(200 128)"><g className="e-flota"><path d="M0-96 24-30 94-24 40 20 58 90 0 52-58 90-40 20-94-24-24-30Z" fill="var(--mostaza)" fillOpacity=".92" /><path d="M0-96 24-30 94-24 40 20 58 90 0 52-58 90-40 20-94-24-24-30Z" {...L} /></g>
+        <g className="e-late"><path d="M0 24C-30-4-12-34 0-14 12-34 30-4 0 24Z" fill="var(--rosa)" transform="scale(1.3)" /></g></g>
+      {[[60, 70], [340, 90], [80, 200], [330, 210], [200, 20]].map(([x, y], i) => <Estrella key={i} x={x} y={y} d={i * 0.3} s={0.8 + (i % 3) * 0.2} />)}
+      <circle cx="50" cy="140" r="7" fill="var(--lila)" fillOpacity=".7" /><circle cx="356" cy="152" r="9" fill="var(--celeste)" fillOpacity=".8" />
+    </>
+  ),
   ajustes: () => (
     <>
       <g transform="translate(150 120)"><g className="e-giro" style={{ animationDuration: '16s' }}>{Array.from({ length: 10 }).map((_, i) => <rect key={i} x="-9" y="-72" width="18" height="24" rx="5" fill="var(--menta)" transform={`rotate(${i * 36})`} />)}<circle r="58" fill="var(--menta)" /><circle r="26" fill="var(--crema)" /></g></g>
