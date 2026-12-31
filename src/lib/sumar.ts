@@ -42,7 +42,7 @@ export function sumarPaquete(s: any, json: any): { esencia: number; proyectos: n
       const texto = String(m?.texto || '').trim(), fecha = String(m?.fecha || '').slice(0, 10), k = normaliza(texto) + fecha
       if (!texto || ya.has(k)) continue
       ya.add(k)
-      nuevos.push({ id: uid(), texto, tipo: m.tipo || adivinarTipo(texto), fecha: fecha || hoyISO(), privado: !!m.privado, fav: !!m.fav })
+      nuevos.push({ id: uid(), texto, tipo: m.tipo || adivinarTipo(texto), fecha: fecha || hoyISO(), privado: !!m.privado, fav: !!m.fav, entonces: m.entonces ? String(m.entonces) : '' })
     }
     if (nuevos.length) { s.poner('momentos', [...(s.momentos || []), ...nuevos].sort((a: any, b: any) => String(b.fecha).localeCompare(String(a.fecha)))); momentos = nuevos.length }
   }

@@ -6,7 +6,7 @@ import { adivinarTipo, colorMomento, emojiMomento, reducirFoto, TIPOS_MOMENTO } 
 import { guardarFotosRec, leerFotosRec, useDatos } from '../store'
 
 const mesDe = (f: string) => { const t = aFecha(f).toLocaleDateString('es-PE', { month: 'long', year: 'numeric' }); return t.charAt(0).toUpperCase() + t.slice(1) }
-const hace = (f: string, hoy: string) => { const n = dif(hoy, f); return n <= 0 ? 'hoy' : n === 1 ? 'ayer' : n < 14 ? `hace ${n} días` : n < 60 ? `hace ${Math.round(n / 7)} semanas` : `hace ${Math.round(n / 30)} meses` }
+const hace = (f: string, hoy: string) => { const n = dif(hoy, f); return n <= 0 ? 'hoy' : n === 1 ? 'ayer' : n < 14 ? `hace ${n} días` : n < 60 ? `hace ${Math.round(n / 7)} semanas` : n >= 365 ? (Math.floor(n / 365) === 1 ? 'hace 1 año' : `hace ${Math.floor(n / 365)} años`) : `hace ${Math.round(n / 30)} meses` }
 const EJEMPLOS = ['Hoy me comí un heladito y me gustó 🍦', 'Me encontré una canción que me encantó', 'Mi mamá me hizo reír con algo tonto', 'Terminé algo que venía postergando']
 
 export default function Momentos() {
@@ -132,6 +132,7 @@ export default function Momentos() {
                 <article key={m.id} id={'mo-' + m.id} className={`momento ${azar === m.id ? 'destello' : ''}`} style={{ ['--tono' as any]: colorMomento(m.tipo), ['--giro' as any]: `${[-1.2, 0.9, -0.6, 1.1][i % 4]}deg` }}>
                   {src && <img src={src} alt="" loading="lazy" />}
                   <p><span aria-hidden="true">{emojiMomento(m.tipo)}</span> {m.texto}</p>
+                  {m.entonces && <span className="chico suave">🕰️ {m.entonces}</span>}
                   <div className="entre"><span className="chico suave">{bonita(m.fecha)} · {hace(m.fecha, hoy)}{m.privado ? ' · 🔒' : ''}</span>
                     <span className="fila" style={{ gap: 4 }}>
                       <button className="estrellita" aria-pressed={!!m.fav} aria-label={m.fav ? 'Quitar de favoritos' : 'Marcar como favorito'} onClick={() => s.editar('momentos', m.id, { fav: !m.fav })}>{m.fav ? '⭐' : '☆'}</button>

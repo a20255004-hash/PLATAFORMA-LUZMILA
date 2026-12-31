@@ -211,7 +211,7 @@ export function TarjetaMomento() {
         <input className="captura-input crece" aria-label="Escribe una cosita buena de hoy" placeholder="Hoy me comí un heladito y me gustó 🍦" maxLength={280} value={t} onChange={(e) => setT(e.target.value)} />
         <button className="btn" type="submit">Guardar</button>
       </form>
-      {m && <div className="item" style={{ background: 'rgba(255,255,255,.7)', borderLeft: `6px solid ${colorMomento(m.tipo)}` }}><span className="chico suave">Para recordar · {falta <= 0 ? 'de hoy' : falta === 1 ? 'de ayer' : falta < 30 ? `hace ${falta} días` : (Math.max(1, Math.round(falta / 30)) === 1 ? 'hace 1 mes' : `hace ${Math.round(falta / 30)} meses`)}</span><b>{emojiMomento(m.tipo)} {m.texto}</b></div>}
+      {m && <div className="item" style={{ background: 'rgba(255,255,255,.7)', borderLeft: `6px solid ${colorMomento(m.tipo)}` }}><span className="chico suave">Para recordar · {falta <= 0 ? 'de hoy' : falta === 1 ? 'de ayer' : falta < 30 ? `hace ${falta} días` : falta >= 365 ? (Math.floor(falta / 365) === 1 ? 'hace 1 año' : `hace ${Math.floor(falta / 365)} años`) : (Math.max(1, Math.round(falta / 30)) === 1 ? 'hace 1 mes' : `hace ${Math.round(falta / 30)} meses`)}</span><b>{emojiMomento(m.tipo)} {m.texto}</b>{m.entonces && <span className="chico suave">🕰️ {m.entonces}</span>}</div>}
     </Tilt>
   )
 }
