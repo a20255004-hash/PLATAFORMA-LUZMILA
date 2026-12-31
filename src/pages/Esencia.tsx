@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { mascotaDice } from '../components/Mascota'
 import { Anillo, decir, Hoja, Sube, Titulo3D } from '../components/ui'
 import { adivinarCatEsencia, CATS_ESENCIA, emojiEsencia, normaliza, parsearLista, PREGUNTAS_ESENCIA } from '../lib/gente'
+import { sumarPaquete } from '../lib/sumar'
 import { useDatos } from '../store'
 
 const uid = () => Math.random().toString(36).slice(2, 9)
@@ -57,10 +58,10 @@ export default function Esencia() {
   const leerArchivo = async (f?: File) => {
     if (!f) return
     try {
-      const j = JSON.parse(await f.text()); const arr = Array.isArray(j) ? j : j.items || j.esencia
-      if (!Array.isArray(arr)) throw new Error('formato')
-      sumarImport(arr.map((x: any) => (typeof x === 'string' ? { texto: x } : { texto: String(x.texto || ''), cat: x.cat, sensible: x.sensible })))
-    } catch { decir('Ese archivo no parece ser de tu esencia 🙈 Prueba pegando el texto') }
+      const r = sumarPaquete(s, JSON.parse(await f.text()))
+      if (!r.esencia && !r.proyectos) return decir('No había nada nuevo que sumar 🙂')
+      setImportar(false); decir(<>Sumé <b>{r.esencia}</b> cosas a tu esencia{r.proyectos ? <> y <b>{r.proyectos}</b> a Proyectos</> : null} 💫</>, true)
+    } catch { decir('Ese archivo no parece ser de Luzmila 🙈 Prueba pegando el texto') }
   }
   const guardarEdicion = () => { if (!edit.texto.trim()) return; s.editar('esencia', edit.id, { texto: edit.texto.trim(), cat: edit.cat, sensible: edit.sensible }); setEdit(null); decir('Cambios guardados ✓') }
 

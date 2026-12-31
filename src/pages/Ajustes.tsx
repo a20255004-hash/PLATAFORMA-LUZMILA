@@ -3,6 +3,7 @@ import { Campo, decir, Sube, Titulo3D } from '../components/ui'
 import { LETRAS, letraDe } from '../data/letras'
 import { hoyISO } from '../lib/fechas'
 import { exportarMuseo } from '../lib/museo'
+import { sumarPaquete } from '../lib/sumar'
 import { exportar, useDatos } from '../store'
 import { leerArchivo } from './Hoy'
 
@@ -30,6 +31,8 @@ export default function Ajustes() {
         <Sube className="c7"><div className="card color pila"><h2 className="h2">Respaldo y traslado</h2>
           <p className="chico">Como todo vive aquí, el celular y la laptop no se sincronizan solos. Para pasar tu progreso: descarga el respaldo en uno y cárgalo en el otro. Conviene bajarlo cada domingo.</p>
           <div className="fila"><button className="btn" onClick={bajar}>⬇ Descargar respaldo</button><label className="btn claro" style={{ cursor: 'pointer' }}>⬆ Cargar archivo<input type="file" accept="application/json,.json" className="sr" onChange={(e) => { const a = e.target.files?.[0]; if (a && (!s.cargado || confirm('Esto reemplaza lo que hay en este dispositivo por el archivo. ¿Seguimos?'))) leerArchivo(a, s.importar); e.target.value = '' }} /></label></div>
+          <p className="chico suave" style={{ marginTop: 6 }}>¿Solo quieres <b>sumar</b> cosas (por ejemplo tus metas o tu esencia desde Notion) sin borrar nada?</p>
+          <label className="btn claro s" style={{ cursor: 'pointer' }}>➕ Sumar desde un archivo<input type="file" accept="application/json,.json" className="sr" onChange={async (e) => { const a = e.target.files?.[0]; e.target.value = ''; if (!a) return; try { const r = sumarPaquete(s, JSON.parse(await a.text())); decir(r.esencia || r.proyectos ? `Sumé ${r.esencia} a Esencia y ${r.proyectos} a Proyectos 💫` : 'No había nada nuevo que sumar 🙂') } catch { decir('Ese archivo no parece ser de Luzmila 🙈') } }} /></label>
           <div className="fila">{cuenta.map(([t, n]) => <span key={t} className="pill" style={{ background: 'rgba(255,255,255,.65)' }}><b className="mono">{n}</b> {t}</span>)}<span className="pill borde">{peso} KB</span></div>
         </div></Sube>
 
