@@ -59,7 +59,7 @@ export default function Esencia() {
     if (!f) return
     try {
       const r = sumarPaquete(s, JSON.parse(await f.text()))
-      if (!r.esencia && !r.proyectos) return decir('No había nada nuevo que sumar 🙂')
+      if (!r.esencia && !r.proyectos && !r.momentos) return decir('No había nada nuevo que sumar 🙂')
       setImportar(false); decir(<>Sumé <b>{r.esencia}</b> cosas a tu esencia{r.proyectos ? <> y <b>{r.proyectos}</b> a Proyectos</> : null} 💫</>, true)
     } catch { decir('Ese archivo no parece ser de Luzmila 🙈 Prueba pegando el texto') }
   }

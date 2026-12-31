@@ -1,14 +1,14 @@
-import { adivinarCatEsencia, normaliza } from './gente'
+import { adivinarCatEsencia, adivinarTipo, normaliza } from './gente'
 import { hoyISO } from './fechas'
 
 const uid = () => Math.random().toString(36).slice(2, 9)
 
 /**
  * Suma datos de un archivo SIN borrar nada de lo que ya hay.
- * Acepta { esencia: [...], proyectos: [...] }. Lo repetido se omite.
+ * Acepta { esencia, proyectos, momentos }. Lo repetido se omite.
  */
-export function sumarPaquete(s: any, json: any): { esencia: number; proyectos: number } {
-  let esencia = 0, proyectos = 0
+export function sumarPaquete(s: any, json: any): { esencia: number; proyectos: number; momentos: number } {
+  let esencia = 0, proyectos = 0, momentos = 0
   const eIn = Array.isArray(json) ? json : json?.esencia || json?.items
   if (Array.isArray(eIn)) {
     const ya = new Set((s.esencia || []).map((x: any) => normaliza(x.texto)))
@@ -34,5 +34,17 @@ export function sumarPaquete(s: any, json: any): { esencia: number; proyectos: n
     }
     if (nuevos.length) { s.poner('proyectos', [...nuevos, ...(s.proyectos || [])]); proyectos = nuevos.length }
   }
-  return { esencia, proyectos }
+  const mIn = json?.momentos
+  if (Array.isArray(mIn)) {
+    const ya = new Set((s.momentos || []).map((x: any) => normaliza(x.texto) + (x.fecha || '')))
+    const nuevos: any[] = []
+    for (const m of mIn) {
+      const texto = String(m?.texto || '').trim(), fecha = String(m?.fecha || '').slice(0, 10), k = normaliza(texto) + fecha
+      if (!texto || ya.has(k)) continue
+      ya.add(k)
+      nuevos.push({ id: uid(), texto, tipo: m.tipo || adivinarTipo(texto), fecha: fecha || hoyISO(), privado: !!m.privado, fav: !!m.fav })
+    }
+    if (nuevos.length) { s.poner('momentos', [...(s.momentos || []), ...nuevos].sort((a: any, b: any) => String(b.fecha).localeCompare(String(a.fecha)))); momentos = nuevos.length }
+  }
+  return { esencia, proyectos, momentos }
 }
