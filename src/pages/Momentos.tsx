@@ -133,6 +133,7 @@ export default function Momentos() {
                   {src && <img src={src} alt="" loading="lazy" />}
                   <p><span aria-hidden="true">{emojiMomento(m.tipo)}</span> {m.texto}</p>
                   {m.entonces && <span className="chico suave">🕰️ {m.entonces}</span>}
+                  {m.analisis && <span className="chico analisis">🔎 <b>Lo que muestra:</b> {m.analisis}</span>}
                   <div className="entre"><span className="chico suave">{bonita(m.fecha)} · {hace(m.fecha, hoy)}{m.privado ? ' · 🔒' : ''}</span>
                     <span className="fila" style={{ gap: 4 }}>
                       <button className="estrellita" aria-pressed={!!m.fav} aria-label={m.fav ? 'Quitar de favoritos' : 'Marcar como favorito'} onClick={() => s.editar('momentos', m.id, { fav: !m.fav })}>{m.fav ? '⭐' : '☆'}</button>
