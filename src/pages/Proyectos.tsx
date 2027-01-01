@@ -163,7 +163,7 @@ export default function Proyectos() {
       ) : !lista.length ? (
         <div className="card pila" style={{ textAlign: 'center', justifyItems: 'center' }}><p>Nada en “{ESTADOS.find((e) => e[0] === filtro)?.[1] || 'esta vista'}” por ahora.</p><div className="fila"><button className="btn s" onClick={() => nuevo()}>＋ Nuevo</button><button className="pill" onClick={() => setFiltro('todos')}>Ver todos</button></div></div>
       ) : (
-        <div className="proyectos">{lista.map((p, i) => <Sube key={p.id} d={Math.min(i, 6) * 0.04}><Tarjeta p={p} /></Sube>)}</div>
+        <div className="proyectos">{lista.map((p, i) => <Sube key={p.id} d={Math.min(i, 6) * 0.04}>{Tarjeta({ p })}</Sube>)}</div>
       )}
 
       <p className="porque" style={{ marginTop: 22 }}>Las metas de <b>Logros</b> son acciones concretas con plan “si… entonces…” y suman XP. Aquí van los proyectos más grandes, con varios pasos. No se mezclan: puedes usar ambos.</p>

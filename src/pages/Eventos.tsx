@@ -140,7 +140,7 @@ export default function Eventos() {
       ) : !lista.length ? (
         <div className="card pila" style={{ textAlign: 'center', justifyItems: 'center' }}><p>{vista === 'proximos' ? 'No tienes planes próximos.' : 'Aún no hay planes pasados.'}</p><button className="btn s" onClick={() => nuevoEvento()}>＋ Nuevo plan</button></div>
       ) : (
-        <div className="proyectos">{lista.map((e, i) => <Sube key={e.id} d={Math.min(i, 5) * 0.04}><Tarjeta e={e} /></Sube>)}</div>
+        <div className="proyectos">{lista.map((e, i) => <Sube key={e.id} d={Math.min(i, 5) * 0.04}>{Tarjeta({ e })}</Sube>)}</div>
       )}
 
       <Hoja abierta={!!f} cerrar={() => setF(null)} titulo={f?.id ? 'Editar plan' : 'Nuevo plan'}>
