@@ -66,6 +66,7 @@ export default function Hoy() {
   return (
     <div className={`pagina ${s.ajustes.minimo ? 'hoy-min' : ''}`}>
       <section className="hero">
+        {!sinMovimiento() && <h1 className="sr">{saludo()}, {s.perfil.nombre}. Tu día en Proyecto Luzmila</h1>}
         {sinMovimiento() ? <div className="hero-plano"><Titulo3D texto={s.perfil.nombre} nombre /></div> : <Suspense fallback={<div className="hero-plano"><Titulo3D texto={s.perfil.nombre} nombre /></div>}><Hero3D fotos={fotos} nombre={s.perfil.nombre} letra={(s.ajustes as any).letraNombre || 'montserrat'} /></Suspense>}
         <div className="hero-txt">
           <div className="entre" style={{ alignItems: 'start' }}>

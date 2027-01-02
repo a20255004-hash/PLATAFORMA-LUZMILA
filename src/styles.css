@@ -101,7 +101,7 @@ a { color: inherit; }
 .btn.linea { background: transparent; color: var(--tinta); box-shadow: inset 0 0 0 1.5px var(--tinta); }
 .btn.s { min-height: 36px; padding: 0 14px; font-size: 13.5px; }
 .btn[disabled] { opacity: 0.45; pointer-events: none; }
-.pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 650; background: var(--crema-2); white-space: nowrap; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 650; background: var(--crema-2); max-width: 100%; text-align: left; line-height: 1.25; }
 .pill.mundo { background: var(--mundo); } .pill.tinta { background: var(--tinta); color: var(--crema); } .pill.borde { background: transparent; box-shadow: inset 0 0 0 1.5px var(--linea); }
 button.pill { transition: transform 0.2s var(--ease); } button.pill:hover { transform: translateY(-1px); }
 button.pill[aria-pressed='true'] { background: var(--tinta); color: var(--crema); }
@@ -723,3 +723,28 @@ body.con-hoja .confeti i { animation-play-state: paused; }
 .sobre .e { font-size: 60px; animation: flota 3.5s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .sobre .e { animation: none; } }
 .anio-wrap { margin-top: 18px; } .anio-wrap:empty { display: none; }
+
+/* Tocar con el dedo: zonas de toque cómodas (mín. ~40px) */
+@media (pointer: coarse) {
+  button.pill, .pill[role='button'], .btn.s, .lat-toggle, .mini-select { min-height: 40px; }
+  button.pill { padding-block: 8px; }
+  .lat-toggle { min-width: 44px; }
+}
+
+/* Momentos: un día como hoy + mapa de días */
+.como-hoy { display: grid; gap: 10px; }
+@media (min-width: 900px) { .como-hoy { grid-template-columns: repeat(3, 1fr); } }
+.como-hoy-it { display: grid; gap: 6px; text-align: left; background: rgba(255, 255, 255, 0.78); border: 0; border-radius: 16px; padding: 12px 14px; cursor: pointer; font: inherit; color: inherit; transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease); box-shadow: 0 1px 2px rgba(18, 48, 42, 0.06), 0 6px 16px rgba(18, 48, 42, 0.06); }
+.como-hoy-it:hover, .como-hoy-it:focus-visible { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(18, 48, 42, 0.08), 0 12px 28px rgba(18, 48, 42, 0.12); }
+.mapa-dias-wrap { overflow-x: auto; padding-bottom: 6px; }
+.mapa-dias { display: grid; gap: 4px; min-width: 620px; }
+.mapa-fila { display: grid; grid-template-columns: 34px repeat(31, minmax(14px, 1fr)); gap: 4px; align-items: center; }
+.mapa-mes { font-size: 11px; font-weight: 700; text-transform: capitalize; color: var(--suave, #4b6a60); }
+.mapa-c { display: block; aspect-ratio: 1; min-height: 14px; border-radius: 5px; background: rgba(18, 48, 42, 0.06); padding: 0; border: 0; }
+.mapa-c.vacio-fuera { background: transparent; }
+.mapa-c.on { cursor: pointer; background: color-mix(in srgb, var(--fuerte, #0f7a57) 28%, #fff); transition: transform 0.15s var(--ease); }
+.mapa-c.on[data-n='2'] { background: color-mix(in srgb, var(--fuerte, #0f7a57) 48%, #fff); }
+.mapa-c.on[data-n='3'] { background: color-mix(in srgb, var(--fuerte, #0f7a57) 70%, #fff); }
+.mapa-c.on[data-n='4'] { background: var(--fuerte, #0f7a57); }
+button.mapa-c.on:hover, button.mapa-c.on:focus-visible { transform: scale(1.35); outline: 2px solid var(--fuerte, #0f7a57); outline-offset: 2px; }
+button.mapa-c.on[aria-pressed='true'] { outline: 3px solid var(--tinta, #12302a); outline-offset: 2px; transform: scale(1.3); }

@@ -1,8 +1,9 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { mascotaDice } from '../components/Mascota'
 import { decir, Hoja, Sube, Titulo3D } from '../components/ui'
 import { aFecha, bonita, dif, hoyISO } from '../lib/fechas'
 import { adivinarTipo, colorMomento, emojiMomento, reducirFoto, TIPOS_MOMENTO } from '../lib/gente'
+import { comoHoy, diasDelMes, sinTildes } from '../lib/diario'
 import { guardarFotosRec, leerFotosRec, useDatos } from '../store'
 
 const mesDe = (f: string) => { const t = aFecha(f).toLocaleDateString('es-PE', { month: 'long', year: 'numeric' }); return t.charAt(0).toUpperCase() + t.slice(1) }
@@ -21,16 +22,31 @@ export default function Momentos() {
   const [filtro, setFiltro] = useState('todos')            // todos | fav | tipo
   const [q, setQ] = useState('')
   const [azar, setAzar] = useState<string | null>(null)
+  const [anio, setAnio] = useState<string | null>(null)   // filtro por año
+  const [dia, setDia] = useState<string | null>(null)     // filtro por día (desde el mapa)
+  const [mapa, setMapa] = useState(false)
+  const [limite, setLimite] = useState(36)
   const [edit, setEdit] = useState<any>(null)
   const [borrar, setBorrar] = useState(false)
   const input = useRef<HTMLInputElement>(null)
 
   const todos: any[] = s.momentos
-  const visibles = useMemo(() => todos
-    .filter((m) => (filtro === 'todos' ? true : filtro === 'fav' ? m.fav : m.tipo === filtro))
-    .filter((m) => !q.trim() || m.texto.toLowerCase().includes(q.trim().toLowerCase()))
-    .sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '') || 0), [todos, filtro, q])
-  const grupos = useMemo(() => { const g: [string, any[]][] = []; for (const m of visibles) { const k = mesDe(m.fecha || hoy); const u = g[g.length - 1]; if (u && u[0] === k) u[1].push(m); else g.push([k, [m]]) } return g }, [visibles])
+  const anios = useMemo(() => [...new Set(todos.map((m) => (m.fecha || '').slice(0, 4)).filter(Boolean))].sort().reverse(), [todos])
+  const visibles = useMemo(() => {
+    const nq = sinTildes(q.trim())
+    return todos
+      .filter((m) => (filtro === 'todos' ? true : filtro === 'fav' ? m.fav : filtro === 'priv' ? m.privado : m.tipo === filtro))
+      .filter((m) => !anio || (m.fecha || '').startsWith(anio))
+      .filter((m) => !dia || m.fecha === dia)
+      .filter((m) => !nq || sinTildes(`${m.texto} ${m.analisis || ''} ${m.entonces || ''}`).includes(nq))
+      .sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '') || 0)
+  }, [todos, filtro, q, anio, dia])
+  useEffect(() => { setLimite(36) }, [filtro, q, anio, dia])
+  const mostrados = useMemo(() => visibles.slice(0, limite), [visibles, limite])
+  const deHoy = useMemo(() => comoHoy(todos, hoy, 2).slice(0, 3), [todos, hoy])
+  const porDia = useMemo(() => { const r: Record<string, number> = {}; for (const m of todos) if (m.fecha) r[m.fecha] = (r[m.fecha] || 0) + 1; return r }, [todos])
+  const anioMapa = Number(anio || anios[0] || hoy.slice(0, 4))
+  const grupos = useMemo(() => { const g: [string, any[]][] = []; for (const m of mostrados) { const k = mesDe(m.fecha || hoy); const u = g[g.length - 1]; if (u && u[0] === k) u[1].push(m); else g.push([k, [m]]) } return g }, [mostrados])
 
   const esteMes = todos.filter((m) => (m.fecha || '').startsWith(hoy.slice(0, 7)))
   const porTipo = TIPOS_MOMENTO.map((t) => ({ t, n: esteMes.filter((m) => m.tipo === t[0]).length })).filter((x) => x.n).sort((a, b) => b.n - a.n)
@@ -104,14 +120,70 @@ export default function Momentos() {
         </Sube>
       )}
 
+      {deHoy.length > 0 && !q && (
+        <Sube d={0.08}>
+          <section className="card color pila" aria-label="Un día como hoy" style={{ ['--mundo' as any]: 'var(--menta, #cfeee0)', marginTop: 14 }}>
+            <span className="eyebrow">📅 Un día como hoy</span>
+            <div className="como-hoy">
+              {deHoy.map(({ m, años, dist }) => (
+                <button key={m.id} type="button" className="item como-hoy-it" onClick={() => { setFiltro('todos'); setQ(''); setAnio(null); setDia(m.fecha); setTimeout(() => document.getElementById('lista-momentos')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80) }}>
+                  <span className="chico suave">Hace {años} año{años > 1 ? 's' : ''}{dist ? ` · ${bonita(m.fecha)}` : ''}</span>
+                  <span>{emojiMomento(m.tipo)} {m.texto}</span>
+                  {m.analisis && <span className="chico analisis">🔎 {m.analisis}</span>}
+                </button>
+              ))}
+            </div>
+          </section>
+        </Sube>
+      )}
+
       {todos.length > 0 && (
         <div className="fila salas" style={{ margin: '16px 0 12px' }}>
           <button className="pill" aria-pressed={filtro === 'todos'} onClick={() => setFiltro('todos')}>Todos · {todos.length}</button>
           <button className="pill" aria-pressed={filtro === 'fav'} onClick={() => setFiltro('fav')}>⭐ Favoritos · {todos.filter((m) => m.fav).length}</button>
           {TIPOS_MOMENTO.filter((t) => todos.some((m) => m.tipo === t[0])).map(([k, e, t]) => <button key={k} className="pill" aria-pressed={filtro === k} onClick={() => setFiltro(k)}>{e} {t}</button>)}
-          <input className="mini-input" style={{ width: 150 }} type="search" aria-label="Buscar" placeholder="🔎 Buscar" value={q} onChange={(e) => setQ(e.target.value)} />
+          {todos.some((m) => m.privado) && <button className="pill" aria-pressed={filtro === 'priv'} onClick={() => setFiltro(filtro === 'priv' ? 'todos' : 'priv')}>🔒 Solo para mí · {todos.filter((m) => m.privado).length}</button>}
+          <input className="mini-input" style={{ width: 170 }} type="search" aria-label="Buscar en lo que pasó y en lo que muestra" placeholder="🔎 Buscar" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
       )}
+
+      {anios.length > 1 && (
+        <div className="fila salas" role="group" aria-label="Filtrar por año" style={{ margin: '0 0 12px' }}>
+          <button className="pill" aria-pressed={!anio} onClick={() => { setAnio(null); setDia(null) }}>Todos los años</button>
+          {anios.map((a) => <button key={a} className="pill" aria-pressed={anio === a} onClick={() => { setAnio(anio === a ? null : a); setDia(null) }}>{a} · {todos.filter((m) => (m.fecha || '').startsWith(a)).length}</button>)}
+          <button className="pill tinta" aria-expanded={mapa} onClick={() => setMapa(!mapa)}>🗺️ {mapa ? 'Ocultar mapa de días' : 'Mapa de mis días'}</button>
+          {dia && <button className="pill mundo" onClick={() => setDia(null)}>📍 {bonita(dia)} · quitar ✕</button>}
+        </div>
+      )}
+
+      {mapa && (
+        <Sube>
+          <section className="card pila" aria-label={`Mapa de días de ${anioMapa}`} style={{ marginBottom: 14 }}>
+            <div className="entre"><b className="h3">{anioMapa}</b><span className="chico suave">Cada cuadrito es un día con algo guardado. Toca uno para verlo.</span></div>
+            <div className="mapa-dias-wrap">
+              <div className="mapa-dias" role="group" aria-label="Días con recuerdos">
+                {Array.from({ length: 12 }, (_, mi) => {
+                  const n = diasDelMes(anioMapa, mi), nom = new Date(anioMapa, mi, 1).toLocaleDateString('es-PE', { month: 'short' }).replace('.', '')
+                  return (
+                    <div className="mapa-fila" key={mi}>
+                      <span className="mapa-mes" aria-hidden="true">{nom}</span>
+                      {Array.from({ length: 31 }, (_, di) => {
+                        if (di >= n) return <span key={di} className="mapa-c vacio-fuera" aria-hidden="true" />
+                        const f = `${anioMapa}-${String(mi + 1).padStart(2, '0')}-${String(di + 1).padStart(2, '0')}`, c = porDia[f] || 0
+                        if (!c) return <span key={di} className="mapa-c" aria-hidden="true" />
+                        return <button key={di} type="button" className="mapa-c on" data-n={Math.min(c, 4)} aria-pressed={dia === f} aria-label={`${di + 1} de ${nom}: ${c} recuerdo${c > 1 ? 's' : ''}`} onClick={() => { setDia(dia === f ? null : f); setFiltro('todos'); setQ(''); if (dia !== f) setTimeout(() => document.getElementById('lista-momentos')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80) }} />
+                      })}
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+            <div className="fila chico suave" aria-hidden="true">menos <span className="mapa-c on" data-n="1" /><span className="mapa-c on" data-n="2" /><span className="mapa-c on" data-n="3" /><span className="mapa-c on" data-n="4" /> más</div>
+          </section>
+        </Sube>
+      )}
+
+      <span id="lista-momentos" />
 
       {!todos.length ? (
         <Sube><div className="card pila" style={{ textAlign: 'center', justifyItems: 'center', padding: 32, marginTop: 14 }}>
@@ -121,7 +193,7 @@ export default function Momentos() {
           <div className="fila" style={{ justifyContent: 'center' }}>{EJEMPLOS.map((e) => <button key={e} className="pill" onClick={() => { setTxt(e); input.current?.focus() }}>{e}</button>)}</div>
         </div></Sube>
       ) : !visibles.length ? (
-        <p className="chico" style={{ marginTop: 14 }}>Nada con ese filtro. <button className="pill" onClick={() => { setFiltro('todos'); setQ('') }}>Ver todos</button></p>
+        <p className="chico" style={{ marginTop: 14 }}>Nada con ese filtro. <button className="pill" onClick={() => { setFiltro('todos'); setQ(''); setAnio(null); setDia(null) }}>Ver todos</button></p>
       ) : grupos.map(([mes, ms]) => (
         <section key={mes} aria-label={mes} style={{ marginTop: 14 }}>
           <h2 className="h3" style={{ marginBottom: 10 }}>{mes}</h2>
@@ -137,7 +209,7 @@ export default function Momentos() {
                   <div className="entre"><span className="chico suave">{bonita(m.fecha)} · {hace(m.fecha, hoy)}{m.privado ? ' · 🔒' : ''}</span>
                     <span className="fila" style={{ gap: 4 }}>
                       <button className="estrellita" aria-pressed={!!m.fav} aria-label={m.fav ? 'Quitar de favoritos' : 'Marcar como favorito'} onClick={() => s.editar('momentos', m.id, { fav: !m.fav })}>{m.fav ? '⭐' : '☆'}</button>
-                      <button className="x" aria-label="Editar" onClick={() => { setBorrar(false); setEdit({ id: m.id, texto: m.texto, tipo: m.tipo, fecha: m.fecha, privado: !!m.privado, fav: !!m.fav }) }}>✏️</button>
+                      <button className="x" aria-label="Editar" onClick={() => { setBorrar(false); setEdit({ id: m.id, texto: m.texto, tipo: m.tipo, fecha: m.fecha, privado: !!m.privado, fav: !!m.fav, analisis: m.analisis || '', entonces: m.entonces || '' }) }}>✏️</button>
                     </span></div>
                 </article>
               )
@@ -146,12 +218,21 @@ export default function Momentos() {
         </section>
       ))}
 
+      {visibles.length > mostrados.length && (
+        <div className="fila" style={{ justifyContent: 'center', margin: '18px 0' }}>
+          <button className="btn" onClick={() => setLimite(limite + 36)}>Ver más · {visibles.length - mostrados.length} por mostrar</button>
+          <button className="btn linea s" onClick={() => setLimite(visibles.length)}>Mostrar todos</button>
+        </div>
+      )}
+
       <p className="porque" style={{ marginTop: 22 }}>Los momentitos con foto pueden aparecer como obras del día en tu museo, y uno al azar te saluda en Hoy. Los marcados “solo para mí” nunca salen solos. Todo vive en este dispositivo y en tu respaldo.</p>
 
       <Hoja abierta={!!edit} cerrar={() => setEdit(null)} titulo="Editar momentito">
         {edit && (
           <form className="pila" onSubmit={(e) => { e.preventDefault(); guardarEdicion() }}>
             <label className="campo"><span>Lo que pasó</span><textarea rows={3} autoFocus value={edit.texto} maxLength={280} onChange={(e) => setEdit({ ...edit, texto: e.target.value })} /></label>
+            <label className="campo"><span>🔎 Lo que muestra de ti (opcional)</span><textarea rows={2} value={edit.analisis || ''} maxLength={400} placeholder="Muestra que…" onChange={(e) => setEdit({ ...edit, analisis: e.target.value })} /></label>
+            <label className="campo"><span>🕰️ Nota de época (opcional)</span><textarea rows={2} value={edit.entonces || ''} maxLength={300} placeholder="Eso era de esa etapa…" onChange={(e) => setEdit({ ...edit, entonces: e.target.value })} /></label>
             <div className="fila">{TIPOS_MOMENTO.map(([k, e, t]) => <button type="button" key={k} className="pill" aria-pressed={edit.tipo === k} onClick={() => setEdit({ ...edit, tipo: k })}>{e} {t}</button>)}</div>
             <label className="campo"><span>Fecha</span><input type="date" value={edit.fecha} max={hoy} onChange={(e) => setEdit({ ...edit, fecha: e.target.value || hoy })} /></label>
             <div className="fila">

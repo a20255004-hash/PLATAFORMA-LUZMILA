@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
 import { useMemo, useState } from 'react'
 import Fuegos from './Fuegos'
+import { comoHoy } from '../lib/diario'
 import { irA } from '../App'
 import { FASES } from '../data/estructura'
 import { dif, hoyISO, sumar } from '../lib/fechas'
@@ -197,7 +198,8 @@ export function TarjetaMomento() {
   const hoy = hoyISO()
   const [t, setT] = useState('')
   const seguros = (s.momentos || []).filter((m: any) => !m.privado)
-  const m = seguros.length ? seguros[Number(hoy.replaceAll('-', '')) % seguros.length] : null
+  const igual = comoHoy(seguros, hoy, 3)[0]
+  const m = igual ? igual.m : seguros.length ? seguros[Number(hoy.replaceAll('-', '')) % seguros.length] : null
   const guardar = () => {
     const x = t.trim(); if (!x) return
     const k = adivinarTipo(x); s.agregar('momentos', { texto: x, tipo: k, fecha: hoy, privado: false, fav: false }); setT('')
@@ -211,7 +213,7 @@ export function TarjetaMomento() {
         <input className="captura-input crece" aria-label="Escribe una cosita buena de hoy" placeholder="Hoy me comí un heladito y me gustó 🍦" maxLength={280} value={t} onChange={(e) => setT(e.target.value)} />
         <button className="btn" type="submit">Guardar</button>
       </form>
-      {m && <div className="item" style={{ background: 'rgba(255,255,255,.7)', borderLeft: `6px solid ${colorMomento(m.tipo)}` }}><span className="chico suave">Para recordar · {falta <= 0 ? 'de hoy' : falta === 1 ? 'de ayer' : falta < 30 ? `hace ${falta} días` : falta >= 365 ? (Math.floor(falta / 365) === 1 ? 'hace 1 año' : `hace ${Math.floor(falta / 365)} años`) : (Math.max(1, Math.round(falta / 30)) === 1 ? 'hace 1 mes' : `hace ${Math.round(falta / 30)} meses`)}</span><b>{emojiMomento(m.tipo)} {m.texto}</b>{m.entonces && <span className="chico suave">🕰️ {m.entonces}</span>}{m.analisis && <span className="chico analisis">🔎 {m.analisis}</span>}</div>}
+      {m && <div className="item" style={{ background: 'rgba(255,255,255,.7)', borderLeft: `6px solid ${colorMomento(m.tipo)}` }}><span className="chico suave">{igual ? '📅 Un día como hoy' : 'Para recordar'} · {falta <= 0 ? 'de hoy' : falta === 1 ? 'de ayer' : falta < 30 ? `hace ${falta} días` : falta >= 365 ? (Math.floor(falta / 365) === 1 ? 'hace 1 año' : `hace ${Math.floor(falta / 365)} años`) : (Math.max(1, Math.round(falta / 30)) === 1 ? 'hace 1 mes' : `hace ${Math.round(falta / 30)} meses`)}</span><b>{emojiMomento(m.tipo)} {m.texto}</b>{m.entonces && <span className="chico suave">🕰️ {m.entonces}</span>}{m.analisis && <span className="chico analisis">🔎 {m.analisis}</span>}</div>}
     </Tilt>
   )
 }
