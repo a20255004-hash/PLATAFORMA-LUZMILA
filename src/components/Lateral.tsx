@@ -4,6 +4,7 @@ import { irA } from '../App'
 import { MUNDOS, MundoId } from '../data/estructura'
 import { fotosGuardadas, nivelDe, puntosDia, racha, useDatos, xpLuzmila } from '../store'
 import { hoyISO } from '../lib/fechas'
+import { abrirBuscador } from './Buscador'
 import { mascotaDice } from './Mascota'
 import { Anillo } from './ui'
 
@@ -50,6 +51,8 @@ export default function Lateral({ ruta }: { ruta: MundoId }) {
             <button key={k} aria-pressed={!!c[k]} onClick={() => marcar(k, m)} title={`${t}: ${c[k] ? 'hecho' : 'marcar'}`}><span aria-hidden="true">{e}</span><span>{t}</span></button>
           ))}
         </div>
+
+        <button className="lat-buscar" onClick={abrirBuscador} aria-label="Buscar en toda la plataforma (Ctrl+K)" title="Buscar (Ctrl+K o /)"><span aria-hidden="true">🔎</span><span className="lat-texto">Buscar…<kbd>Ctrl K</kbd></span></button>
 
         <div className="lat-lista">
           {GRUPOS.map((g) => (

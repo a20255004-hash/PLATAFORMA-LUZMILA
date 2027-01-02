@@ -6,6 +6,7 @@ import Escena from './components/Escenas'
 import { MuseoBienvenida } from './components/MuseoUI'
 import QuizModal from './components/QuizModal'
 import Mascota from './components/Mascota'
+import Buscador from './components/Buscador'
 import Lateral from './components/Lateral'
 import { letraDe } from './data/letras'
 import { Avisos, sinMovimiento } from './components/ui'
@@ -103,6 +104,7 @@ export default function App() {
       <Mascota />
       <MuseoBienvenida ruta={ruta} />
       <Lateral ruta={ruta} />
+      <Buscador />
 
       <main id="contenido" className="contenido">
         <AnimatePresence mode="wait">

@@ -3,6 +3,7 @@ import { mascotaDice } from '../components/Mascota'
 import { decir, Hoja, Sube, Titulo3D } from '../components/ui'
 import { aFecha, bonita, dif, hoyISO } from '../lib/fechas'
 import { adivinarTipo, colorMomento, emojiMomento, reducirFoto, TIPOS_MOMENTO } from '../lib/gente'
+import { CLAVE_Q } from '../components/Buscador'
 import { comoHoy, diasDelMes, sinTildes } from '../lib/diario'
 import { guardarFotosRec, leerFotosRec, useDatos } from '../store'
 
@@ -20,7 +21,7 @@ export default function Momentos() {
   const [foto, setFoto] = useState('')
   const [fotos, setFotos] = useState<Record<string, string>>(leerFotosRec)
   const [filtro, setFiltro] = useState('todos')            // todos | fav | tipo
-  const [q, setQ] = useState('')
+  const [q, setQ] = useState(() => sessionStorage.getItem(CLAVE_Q) || '')   // viene del buscador global
   const [azar, setAzar] = useState<string | null>(null)
   const [anio, setAnio] = useState<string | null>(null)   // filtro por año
   const [dia, setDia] = useState<string | null>(null)     // filtro por día (desde el mapa)
@@ -41,7 +42,9 @@ export default function Momentos() {
       .filter((m) => !nq || sinTildes(`${m.texto} ${m.analisis || ''} ${m.entonces || ''}`).includes(nq))
       .sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '') || 0)
   }, [todos, filtro, q, anio, dia])
+  useEffect(() => { const t = setTimeout(() => sessionStorage.removeItem(CLAVE_Q), 2500); return () => clearTimeout(t) }, [])
   useEffect(() => { setLimite(36) }, [filtro, q, anio, dia])
+  useEffect(() => { const f = () => { const v = sessionStorage.getItem(CLAVE_Q); if (v) { sessionStorage.removeItem(CLAVE_Q); setQ(v); setFiltro('todos'); setAnio(null); setDia(null) } }; window.addEventListener('luzmila-q', f); return () => window.removeEventListener('luzmila-q', f) }, [])
   const mostrados = useMemo(() => visibles.slice(0, limite), [visibles, limite])
   const deHoy = useMemo(() => comoHoy(todos, hoy, 2).slice(0, 3), [todos, hoy])
   const porDia = useMemo(() => { const r: Record<string, number> = {}; for (const m of todos) if (m.fecha) r[m.fecha] = (r[m.fecha] || 0) + 1; return r }, [todos])

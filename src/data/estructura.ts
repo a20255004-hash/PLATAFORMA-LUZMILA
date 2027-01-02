@@ -18,7 +18,7 @@ export const MUNDOS = {
   zorro: { id: 'zorro', nombre: 'Zorro', emoji: '🦊', color: 'var(--mandarina)', frase: 'El humor como músculo' },
   voz: { id: 'voz', nombre: 'Voz', emoji: '🗣️', color: 'var(--celeste)', frase: 'Vocabulario y argumentación' },
   calendario: { id: 'calendario', nombre: 'Calendario', emoji: '📅', color: 'var(--menta)', frase: 'Qué toca y cuándo' },
-  bitacora: { id: 'bitacora', nombre: 'Bitácora', emoji: '📓', color: 'var(--durazno)', frase: 'Tu voz, en tú' },
+  bitacora: { id: 'bitacora', nombre: 'Bitácora', emoji: '📓', color: 'var(--durazno)', frase: 'Tu voz, por escrito' },
   expediente: { id: 'expediente', nombre: 'Expediente', emoji: '🕵️', color: 'var(--rosa)', frase: 'Esto también cuenta' },
   patrones: { id: 'patrones', nombre: 'Patrones', emoji: '🔍', color: 'var(--celeste)', frase: 'Lo que dicen tus datos' },
   logros: { id: 'logros', nombre: 'Logros', emoji: '🏆', color: 'var(--mostaza)', frase: 'Niveles, insignias, misiones' },
